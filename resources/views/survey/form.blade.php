@@ -37,30 +37,9 @@
     <x-cdn name="remixicon3" />
 
     {{-- 5. SCRIPTS: Tailwind, AlpineJS --}}
-    <x-cdn name="tailwind" />
     <x-cdn name="alpine" defer />
     {{-- SweetAlert2 dihapus karena sudah pakai Modern Toast --}}
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#dc030a',
-                        'primary-dark': 'rgb(135, 6, 12)',
-                        secondary: '#0a0a0a',
-                        textDark: '#0a0a0a',
-                        textLight: '#737373',
-                        extraLight: '#f5f5f5',
-                    },
-                    fontFamily: {
-                        heading: ['Oswald', 'sans-serif'],
-                        body: ['Poppins', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
 
     {{-- 6. CUSTOM STYLES --}}
     <style>
@@ -77,6 +56,7 @@
             accent-color: #dc030a;
         }
     </style>
+    <x-tailwind page="survey" />
 </head>
 
 <body class="bg-white min-h-screen flex flex-col">

@@ -38,26 +38,7 @@
     {{-- 2. ICONS & TAILWIND --}}
     <x-cdn name="fontawesome6" />
     <x-cdn name="remixicon3" />
-    <x-cdn name="tailwind" />
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Poppins', 'sans-serif'],
-                        heading: ['Oswald', 'sans-serif'],
-                    },
-                    colors: {
-                        'brand-red': '#dc030a',
-                        'brand-orange': '#f97316',
-                        'brand-black': '#0a0a0a',
-                        'brand-gray': '#171717',
-                    }
-                }
-            }
-        }
-    </script>
+    <x-tailwind page="product" />
 </head>
 
 {{-- Tambahkan pt-24 agar tidak ketabrak navbar fixed --}}

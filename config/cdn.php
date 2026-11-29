@@ -6,14 +6,11 @@
 |
 | Mengganti versi: ubah url, lalu hitung ulang hash:
 |   curl -s URL | openssl dgst -sha384 -binary | openssl base64 -A
-| Berkas `local` di-host sendiri di public/ (Tailwind Play CDN tidak mendukung CORS sehingga SRI tidak bisa dipakai).
+| Entri boleh memakai `local` (path di public/) sebagai ganti url. Tailwind TIDAK lewat sini: CSS-nya di-build
+| per halaman (resources/tailwind, `sail npm run build:css`) dan dimuat dengan <x-tailwind page="..." />.
 */
 
 return [
-    'tailwind' => [
-        'type' => 'js',
-        'local' => 'js/vendor/tailwindcss-3.4.17.js',
-    ],
     'alpine' => [
         'type' => 'js',
         'url' => 'https://cdn.jsdelivr.net/npm/alpinejs@3.17.5/dist/cdn.min.js',

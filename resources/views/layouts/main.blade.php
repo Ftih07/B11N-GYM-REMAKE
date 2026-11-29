@@ -30,30 +30,18 @@
     <link rel="icon" type="image/png" href="{{ asset('assets/Logo/empire.png') }}">
 
     {{-- Tailwind & Fonts (Tetap Biarkan Utuh Seperti Punya Abang) --}}
-    <x-cdn name="tailwind" />
     <x-cdn name="remixicon3" />
     <x-cdn name="fontawesome5" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700;900&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        condensed: ['Roboto Condensed', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
 
     @stack('styles')
 
     {{-- Stack untuk JSON-LD Schema --}}
     @stack('json-ld')
+    <x-tailwind page="main" />
 </head>
 
 <body class="bg-gray-50 antialiased">

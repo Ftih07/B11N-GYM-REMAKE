@@ -91,26 +91,6 @@
         rel="stylesheet">
 
     {{-- Tailwind CSS CDN --}}
-    <x-cdn name="tailwind" />
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#0f1a2c',
-                        secondary: '#f6ac0f',
-                        textDark: '#0f172a',
-                        textLight: '#64748b',
-                        extraLight: '#f8fafc',
-                    },
-                    fontFamily: {
-                        heading: ['Oswald', 'sans-serif'],
-                        body: ['Poppins', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
 
     <style>
         .floating-menu .action {
@@ -261,6 +241,7 @@
             background-color: #f6ac0f;
         }
     </style>
+    <x-tailwind page="kost" />
 </head>
 
 <body class="bg-white font-body">
