@@ -146,7 +146,7 @@ Panduan lengkap menggunakan {{ $equipment->name }}. {{ \Illuminate\Support\Str::
                                 </svg>
                             </div>
                             <span class="block text-xs text-gray-400 uppercase tracking-widest mb-1">Kategori</span>
-                            <span class="font-bold text-gray-800">{{ $equipment->category }}</span>
+                            <span class="font-bold text-gray-800">{{ \App\Models\Equipment::CATEGORIES[$equipment->category] ?? $equipment->category }}</span>
                         </div>
 
                         {{-- Meta 2 --}}
@@ -221,7 +221,7 @@ Panduan lengkap menggunakan {{ $equipment->name }}. {{ \Illuminate\Support\Str::
                                 <h4 class="font-bold text-gray-800 text-sm {{ $groupHoverText }} transition uppercase tracking-wide">
                                     {{ $related->name }}
                                 </h4>
-                                <p class="text-xs text-gray-500 mt-1">{{ $related->category }}</p>
+                                <p class="text-xs text-gray-500 mt-1">{{ \App\Models\Equipment::CATEGORIES[$related->category] ?? $related->category }}</p>
                             </div>
                         </a>
                         @endforeach

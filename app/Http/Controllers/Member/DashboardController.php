@@ -30,10 +30,10 @@ class DashboardController extends Controller
     {
         // Validate Input
         $request->validate([
-            'weight' => 'nullable|numeric',
-            'waist_size' => 'nullable|numeric',
-            'arm_size' => 'nullable|numeric',
-            'thigh_size' => 'nullable|numeric',
+            'weight' => 'nullable|numeric|min:0|max:999.99', // kolom decimal(5,2) (INT-11)
+            'waist_size' => 'nullable|numeric|min:0|max:999.99',
+            'arm_size' => 'nullable|numeric|min:0|max:999.99',
+            'thigh_size' => 'nullable|numeric|min:0|max:999.99',
             'notes' => 'nullable|string',
             'progress_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:5120', // Max 5MB
         ]);
@@ -71,8 +71,8 @@ class DashboardController extends Controller
         $member = Member::where('email', Auth::user()->email)->first();
         $measurement = MemberMeasurement::findOrFail($id);
 
-        // Keamanan
-        if ($measurement->member_id != $member->id) {
+        // Keamanan (akun yang belum tertaut ke member juga ditolak, bukan error 500 — REL-03)
+        if (! $member || $measurement->member_id != $member->id) {
             return back()->with('error', 'Anda tidak memiliki akses untuk menghapus data ini.');
         }
 

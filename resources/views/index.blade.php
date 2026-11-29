@@ -646,21 +646,21 @@
 
             <!-- Blog Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 reveal-stagger">
-                @foreach ($blog as $blog)
-                    <a href="{{ route('blogs.show', $blog->slug) }}" target="_blank" class="group block">
+                @foreach ($blog as $post)
+                    <a href="{{ route('blogs.show', $post->slug) }}" target="_blank" class="group block">
                         <div
                             class="bg-white rounded overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
 
                             <!-- Image Container -->
                             <div class="relative h-48 sm:h-56 overflow-hidden">
-                                <img loading="lazy" src="{{ asset('storage/' . $blog->image) }}" alt="{{ $blog->title }}"
+                                <img loading="lazy" src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}"
                                     class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
 
                                 <!-- Date Badge -->
                                 <div class="absolute top-4 left-4 bg-secondary px-4 py-2 rounded shadow-md">
                                     <p class="font-heading text-white font-semibold text-xs tracking-wider uppercase">
-                                        {{ \Carbon\Carbon::parse($blog->created_at)->format('d M Y') }}
+                                        {{ \Carbon\Carbon::parse($post->created_at)->format('d M Y') }}
                                     </p>
                                 </div>
                             </div>
@@ -669,10 +669,10 @@
                             <div class="p-6 sm:p-8">
                                 <h3
                                     class="font-heading text-textDark font-bold text-lg sm:text-xl mb-3 tracking-tight leading-tight line-clamp-2 group-hover:text-secondary transition-colors duration-300 uppercase">
-                                    {{ $blog->title }}
+                                    {{ $post->title }}
                                 </h3>
                                 <p class="font-body text-textLight leading-relaxed text-base line-clamp-3 mb-4">
-                                    {{ Str::limit(html_entity_decode(strip_tags($blog->content)), 100) }}
+                                    {{ Str::limit(html_entity_decode(strip_tags($post->content)), 100) }}
                                 </p>
 
                                 <!-- Read More Link -->
@@ -690,7 +690,7 @@
             </div>
 
             <!-- View All Button (Conditional) -->
-            @if ($blog->count() > 3)
+            @if ($hasMoreBlogs)
                 <div class="mt-16 text-center">
                     <a href="{{ route('blogs.index') }}" target="_blank"
                         class="font-heading inline-flex items-center gap-3 px-10 py-5 bg-secondary text-white font-semibold text-base sm:text-lg rounded shadow-lg hover:bg-white hover:text-secondary border-2 border-secondary hover:shadow-xl transition-all duration-300 hover:scale-105 uppercase tracking-wider">

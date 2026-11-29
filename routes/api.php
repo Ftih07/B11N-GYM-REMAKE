@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Transaction;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -8,6 +9,19 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 
 Route::post('/v1/sync/daily-recap', function (Request $request) {
+    // Jawaban untuk kiriman ulang: tetap "success" (2xx) agar skrip OCR tidak mengulang terus, tanpa menyimpan apa pun.
+    $duplicate = function (Transaction $existing, array $data) {
+        Log::warning('OCR daily-recap dikirim ulang; diabaikan', ['code' => $existing->code, 'gymkos_id' => $data['gymkos_id'], 'trainer_id' => $data['trainer_id']]);
+
+        return response()->json([
+            'status' => 'success',
+            'duplicate' => true,
+            'message' => 'Rekap ini sudah tersimpan sebelumnya; tidak disimpan ulang.',
+            'code' => $existing->code,
+            'total' => $data['total_amount'],
+        ], 200);
+    };
+
     // 1. CEK API KEY
     // Perbandingan timing-safe; gagal-tertutup bila OCR_SYNC_SECRET belum diatur.
     $secretKey = (string) config('services.ocr.secret');
@@ -40,9 +54,16 @@ Route::post('/v1/sync/daily-recap', function (Request $request) {
             'expense.description' => 'required_with:expense|string|max:1000',
         ]);
 
-        return DB::transaction(function () use ($data) {
-            $trxTime = date('Y-m-d H:i:s', strtotime($data['created_at']));
-            $trxDate = date('Y-m-d', strtotime($data['created_at']));
+        $trxTime = date('Y-m-d H:i:s', strtotime($data['created_at']));
+        $trxDate = date('Y-m-d', strtotime($data['created_at']));
+
+        // INT-10: kiriman ulang isi yang sama (timeout/retry skrip) tidak boleh tercatat dua kali.
+        $fingerprint = Transaction::syncFingerprint($data, $trxTime);
+        if ($existing = Transaction::where('sync_fingerprint', $fingerprint)->first()) {
+            return $duplicate($existing, $data);
+        }
+
+        return DB::transaction(function () use ($data, $trxTime, $trxDate, $fingerprint) {
 
             // 1. Simpan Transaksi Pemasukan (transactions)
             $transaction = Transaction::create([
@@ -57,6 +78,7 @@ Route::post('/v1/sync/daily-recap', function (Request $request) {
                 'proof_of_payment' => null,
                 'payable_type' => null,
                 'payable_id' => null,
+                'sync_fingerprint' => $fingerprint,
                 'created_at' => $trxTime,
                 'updated_at' => $trxTime,
             ]);
@@ -106,6 +128,15 @@ Route::post('/v1/sync/daily-recap', function (Request $request) {
             'status' => 'validation_error',
             'errors' => $ve->errors(),
         ], 422);
+    } catch (UniqueConstraintViolationException $e) {
+        // Dua kiriman yang sama hampir bersamaan: yang kedua kalah di index UNIQUE.
+        $existing = isset($fingerprint) ? Transaction::where('sync_fingerprint', $fingerprint)->first() : null;
+        if ($existing) {
+            return $duplicate($existing, $data);
+        }
+        Log::error('OCR daily-recap gagal (unique)', ['exception' => $e]);
+
+        return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada server. Data tidak disimpan.'], 500);
     } catch (Throwable $th) {
         // Detail galat hanya ke log; klien cukup menerima pesan generik.
         Log::error('OCR daily-recap gagal', ['exception' => $th]);

@@ -20,6 +20,8 @@ class BiinGymController extends Controller
     {
         // 1. Fetch Latest Blogs (Limit 3)
         $blog = Blog::published()->take(3)->get();
+        // Tombol "View All" muncul bila blog terbit lebih dari yang ditampilkan (MNT-08)
+        $hasMoreBlogs = Blog::published()->count() > 3;
 
         // 2. Fetch Gym-Specific Data (ID = 1 for Biin Gym)
         $facilities = Facilities::where('gymkos_id', 1)->get();
@@ -55,6 +57,7 @@ class BiinGymController extends Controller
             'facilities',
             'trainer',
             'blog',
+            'hasMoreBlogs',
             'store',
             'about',
             'groupedTrainingPrograms',

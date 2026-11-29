@@ -29,7 +29,8 @@ class SelfCheckin extends Component
 
     private const COOKIE_COUNT = 'selfcheckin_count';     // hitungan absen tamu per HP per hari
 
-    private const COOKIE_MINUTES = 60 * 24 * 365;
+    // 90 hari (dulu 1 tahun): HP bersama tidak menyimpan Member ID terlalu lama (PRV-06)
+    private const COOKIE_MINUTES = 60 * 24 * 90;
 
     private const MAX_VISITORS_PER_DEVICE = 5;
 

@@ -5,7 +5,7 @@
 @endsection
 
 @section('meta_description')
-Katalog lengkap peralatan fitness B1NG Empire. Temukan alat Cardio, Strength, dan Machine terbaik untuk latihanmu di Purwokerto.
+Katalog lengkap peralatan fitness B1NG Empire. Temukan alat kardio, beban, hingga fasilitas pendukung terbaik untuk latihanmu di Purwokerto.
 @endsection
 
 @section('meta_keywords', 'alat gym purwokerto, treadmill, smith machine, leg press, b1ng gym equipment')
@@ -18,7 +18,7 @@ Katalog lengkap peralatan fitness B1NG Empire. Temukan alat Cardio, Strength, da
         "@@context": "https://schema.org",
         "@type": "CollectionPage",
         "name": "Koleksi Peralatan B1NG Empire",
-        "description": "Daftar peralatan gym lengkap mulai dari Cardio, Strength, hingga Machine.",
+        "description": "Daftar peralatan gym lengkap mulai dari kardio, beban, furnitur, hingga elektronik.",
         "url": "{{ url()->current() }}"
     }
 </script>
@@ -75,13 +75,14 @@ Katalog lengkap peralatan fitness B1NG Empire. Temukan alat Cardio, Strength, da
                         All Units
                     </a>
 
-                    @foreach(['Cardio', 'Strength', 'Machine'] as $cat)
+                    {{-- Sama dengan kategori di admin (Equipment::CATEGORIES) --}}
+                    @foreach(\App\Models\Equipment::CATEGORIES as $cat => $catLabel)
                     <a href="{{ request()->fullUrlWithQuery(['category' => $cat]) }}"
                         class="px-5 py-2 rounded-full font-bold text-xs uppercase tracking-wider transition border
                        {{ request('category') == $cat 
                           ? 'bg-red-600 text-white border-red-600 shadow-md transform scale-105' 
                           : 'bg-gray-100 text-gray-500 border-transparent hover:bg-gray-200' }}">
-                        {{ $cat }}
+                        {{ $catLabel }}
                     </a>
                     @endforeach
                 </div>
@@ -142,7 +143,7 @@ Katalog lengkap peralatan fitness B1NG Empire. Temukan alat Cardio, Strength, da
                     {{-- Badge Kategori (Pojok Kiri Atas) --}}
                     <div class="absolute top-4 left-4">
                         <span class="bg-white/90 backdrop-blur text-gray-800 text-[10px] font-black px-3 py-1 rounded uppercase tracking-widest shadow-sm">
-                            {{ $item->category }}
+                            {{ \App\Models\Equipment::CATEGORIES[$item->category] ?? $item->category }}
                         </span>
                     </div>
 

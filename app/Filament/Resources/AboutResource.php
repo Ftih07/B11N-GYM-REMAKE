@@ -46,7 +46,7 @@ class AboutResource extends Resource
 
                 Forms\Components\Textarea::make('description')
                     ->label('Deskripsi')
-                    ->nullable()
+                    ->required() // kolom NOT NULL di DB (INT-11)
                     ->maxLength(1000)
                     ->columnSpanFull(), // Biar lebih lega saat ngetik
 

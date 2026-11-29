@@ -57,12 +57,7 @@ class EquipmentResource extends Resource
 
                         Forms\Components\Select::make('category')
                             ->label('Kategori Alat')
-                            ->options([
-                                'Cardio' => 'Kardio',
-                                'Strength' => 'Beban / Strength',
-                                'Furniture' => 'Furnitur',
-                                'Electronics' => 'Elektronik',
-                            ])
+                            ->options(Equipment::CATEGORIES)
                             ->required(),
 
                         Forms\Components\Select::make('status')

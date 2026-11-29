@@ -20,6 +20,8 @@ class KingGymController extends Controller
     {
         // 1. Fetch Latest Blogs (Limit 3)
         $blog = Blog::published()->take(3)->get();
+        // Tombol "View All" muncul bila blog terbit lebih dari yang ditampilkan (MNT-08)
+        $hasMoreBlogs = Blog::published()->count() > 3;
 
         // 2. Fetch Gym-Specific Data (ID = 2 for King Gym)
         $facilities = Facilities::where('gymkos_id', 2)->get();
@@ -53,6 +55,6 @@ class KingGymController extends Controller
             });
 
         // 6. Return View with Data
-        return view('gym.king-gym.index', compact('facilities', 'trainer', 'blog', 'store', 'about', 'groupedTrainingPrograms', 'categories', 'testimonis', 'gallery', 'featuredEquipments'));
+        return view('gym.king-gym.index', compact('facilities', 'trainer', 'blog', 'hasMoreBlogs', 'store', 'about', 'groupedTrainingPrograms', 'categories', 'testimonis', 'gallery', 'featuredEquipments'));
     }
 }

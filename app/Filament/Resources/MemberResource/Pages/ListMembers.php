@@ -11,6 +11,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 use Maatwebsite\Excel\Facades\Excel;
@@ -72,6 +73,7 @@ class ListMembers extends ListRecords
 
                         $notification->send();
                     } catch (\Exception $e) {
+                        Log::warning('Impor member gagal', ['exception' => $e]);
                         Notification::make()
                             ->title('Gagal Import')
                             ->body('Ada masalah: '.$e->getMessage())

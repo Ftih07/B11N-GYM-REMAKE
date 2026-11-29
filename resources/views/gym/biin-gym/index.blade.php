@@ -468,11 +468,11 @@
             </p>
         </div>
         <div class="about__grid">
-            @foreach ($about as $about)
+            @foreach ($about as $aboutItem)
                 <div class="about__card">
-                    <h4 class="uppercase">{{ $about->title }}</h4>
+                    <h4 class="uppercase">{{ $aboutItem->title }}</h4>
                     <p>
-                        {{ $about->description }}
+                        {{ $aboutItem->description }}
                     </p>
                 </div>
             @endforeach
@@ -638,19 +638,19 @@
             class="section__header text-2xl sm:text-3xl md:text-3xl lg:text-3xl font-semibold font-header text-text-dark text-center">
             MEET OUR TRAINERS</h2>
         <div class="trainer__grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-8">
-            @foreach ($trainer as $trainer)
+            @foreach ($trainer as $coach)
                 <div
                     class="trainer__card text-center border border-gray-200 rounded-lg p-6 shadow-md hover:shadow-lg transition duration-300">
                     {{-- DITAMBAHKAN LAZY LOADING DI SINI --}}
-                    <img src="{{ asset('storage/' . $trainer->image) }}" alt="{{ $trainer->name }}" loading="lazy"
+                    <img src="{{ asset('storage/' . $coach->image) }}" alt="{{ $coach->name }}" loading="lazy"
                         class="h-50 w-full object-cover mb-4 rounded-md" />
-                    <h4 class="text-lg sm:text-xl md:text-2xl font-semibold">{{ $trainer->name }}</h4>
-                    <p class="text-sm sm:text-base md:text-lg text-gray-600">{{ $trainer->description }}</p>
+                    <h4 class="text-lg sm:text-xl md:text-2xl font-semibold">{{ $coach->name }}</h4>
+                    <p class="text-sm sm:text-base md:text-lg text-gray-600">{{ $coach->description }}</p>
                     <div class="trainer__socials flex justify-center mt-4 gap-4">
-                        <a href="{{ $trainer->urls['facebook'] ?? '#' }}" target="_blank"><i
+                        <a href="{{ $coach->urls['facebook'] ?? '#' }}" target="_blank"><i
                                 class="ri-facebook-fill"></i></a>
-                        <a href="{{ $trainer->urls['whatsapp'] ?? '#' }}"><i class="ri-whatsapp-fill"></i></a>
-                        <a href="{{ $trainer->urls['instagram'] ?? '#' }}"><i class="ri-instagram-fill"></i></a>
+                        <a href="{{ $coach->urls['whatsapp'] ?? '#' }}"><i class="ri-whatsapp-fill"></i></a>
+                        <a href="{{ $coach->urls['instagram'] ?? '#' }}"><i class="ri-instagram-fill"></i></a>
                     </div>
                 </div>
             @endforeach
@@ -780,21 +780,21 @@
             <div class="blog__container max-w-[1200px] mx-auto px-4 py-20">
                 <h2 class="section__header text-2xl font-semibold font-header text-text-dark text-center">BLOGS</h2>
                 <div class="blog__grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @foreach ($blog as $blog)
+                    @foreach ($blog as $post)
                         <div class="blog__card mt-4 md:mt-0">
-                            <a href="{{ route('blogs.show', $blog->slug) }}">
+                            <a href="{{ route('blogs.show', $post->slug) }}">
                                 {{-- DITAMBAHKAN LAZY LOADING DI SINI --}}
-                                <img src="{{ asset('storage/' . $blog->image) }}" alt="{{ $blog->title }}"
+                                <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}"
                                     loading="lazy" class="h-[300px] object-cover" />
                                 <p class="uppercase text-[10px] tracking-[3px] mb-1 text-white mt-3">
-                                    {{ $blog->created_at->format('F d, Y') }}</p>
-                                <h5 class="text-lg font-medium uppercase">{{ $blog->title }}</h5>
+                                    {{ $post->created_at->format('F d, Y') }}</p>
+                                <h5 class="text-lg font-medium uppercase">{{ $post->title }}</h5>
                             </a>
                         </div>
                     @endforeach
                 </div>
 
-                @if ($blog->count() > 3)
+                @if ($hasMoreBlogs)
                     <div class="blog__btn mt-8 text-center">
                         <a href="{{ route('blogs.index') }}" class="btn btn__primary">VIEW ALL</a>
                     </div>
@@ -1015,10 +1015,13 @@
                 });
             });
 
+            // Menu melayang hanya ada di sebagian tata letak; tanpa guard skrip berhenti dengan error (REL-06)
             const trigger = document.querySelector("menu > .trigger");
-            trigger.addEventListener('click', (e) => {
-                e.currentTarget.parentElement.classList.toggle("open");
-            });
+            if (trigger) {
+                trigger.addEventListener('click', (e) => {
+                    e.currentTarget.parentElement.classList.toggle("open");
+                });
+            }
         </script>
 
 
