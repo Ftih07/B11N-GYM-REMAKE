@@ -7,7 +7,10 @@ use App\Models\Transaction;
 use App\Observers\QrCodeObserver;
 use App\Observers\TransactionObserver;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
         // 1. Register Observers
         Transaction::observe(TransactionObserver::class);
         QrCode::observe(QrCodeObserver::class);
+
+        // 1a. Health check /up (dipantau UptimeRobot, REL-02): ikut cek koneksi database → 500 bila DB mati
+        Event::listen(DiagnosingHealth::class, fn () => DB::select('select 1'));
 
         // 1b. Rate limit form publik (SEC-04) dan API OCR (SEC-07)
         $this->configureRateLimiting();
