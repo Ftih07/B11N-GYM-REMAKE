@@ -6,6 +6,7 @@ use App\Exports\MemberExport;
 use App\Filament\Resources\MemberResource\Pages;
 use App\Filament\Resources\MemberResource\RelationManagers;
 use App\Models\Member;
+use App\Services\MemberCodeService;
 use Filament\Forms;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
@@ -69,22 +70,9 @@ class MemberResource extends Resource
                             ->disabled(fn (string $operation): bool => $operation === 'edit')
                             ->dehydrated()
                             ->afterStateUpdated(function ($state, Forms\Set $set, string $operation) {
+                                // Hanya perkiraan; nomor final dipesan saat Simpan (CreateMember, INT-05).
                                 if ($operation === 'create' && $state) {
-                                    $gymkosId = (int) $state;
-                                    $prefix = ($gymkosId === 1) ? 'B-' : 'K-';
-
-                                    $lastMember = Member::where('gymkos_id', $gymkosId)
-                                        ->where('member_code', 'like', "{$prefix}%")
-                                        ->orderByRaw('CAST(SUBSTRING(member_code, 3) AS UNSIGNED) DESC')
-                                        ->first();
-
-                                    $nextNumber = 1;
-                                    if ($lastMember && ! empty($lastMember->member_code)) {
-                                        $lastNumber = (int) substr($lastMember->member_code, 2);
-                                        $nextNumber = $lastNumber + 1;
-                                    }
-
-                                    $set('member_code', $prefix.str_pad($nextNumber, 5, '0', STR_PAD_LEFT));
+                                    $set('member_code', app(MemberCodeService::class)->preview((int) $state));
                                 }
                             }),
 
@@ -93,9 +81,11 @@ class MemberResource extends Resource
                             ->label('ID Member')
                             ->placeholder('Pilih cabang untuk generate otomatis')
                             ->maxLength(50)
-                            ->readOnly() // Dibuat read-only agar urutan selalu konsisten
-                            ->dehydrated()
-                            ->helperText('Dibuat otomatis oleh sistem berdasarkan cabang.'),
+                            ->readOnly()
+                            ->dehydrated(false) // tidak pernah diambil dari form: dibuat server saat simpan, tetap saat edit
+                            ->helperText(fn (string $operation) => $operation === 'create'
+                                ? 'Dibuat otomatis berdasarkan cabang. Bila nomor ini keburu dipakai admin lain, sistem memakai nomor berikutnya.'
+                                : 'ID member tidak bisa diubah.'),
 
                         // 3. NAMA LENGKAP
                         Forms\Components\TextInput::make('name')

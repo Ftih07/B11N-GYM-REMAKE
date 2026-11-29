@@ -3,7 +3,9 @@
 namespace App\Imports;
 
 use App\Models\Member;
+use App\Services\MemberCodeService;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Concerns\RemembersRowNumber;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
@@ -12,7 +14,20 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class MemberImport implements ToModel, WithBatchInserts, WithChunkReading, WithStartRow
 {
+    use RemembersRowNumber;
+
     protected $gymkosId;
+
+    /** Jumlah baris yang disimpan sebagai member. */
+    public int $imported = 0;
+
+    /** @var list<string> baris yang dilewati karena ID member sudah ada di DB atau dobel di file (INT-05) */
+    public array $skipped = [];
+
+    /** @var array<string, true>|null kode terpakai (huruf besar; MySQL membandingkan tanpa beda huruf) */
+    private ?array $taken = null;
+
+    private ?int $nextNumber = null;
 
     public function __construct($gymkosId = 2)
     {
@@ -79,16 +94,48 @@ class MemberImport implements ToModel, WithBatchInserts, WithChunkReading, WithS
             $status = 'inactive';
         }
 
-        // 5. Simpan ke Database
+        // 5. ID member: kosong = dibuat otomatis; sudah terpakai = baris dilewati (INT-05)
+        $code = trim((string) ($row[0] ?? ''));
+        if ($code === '') {
+            $code = $this->nextFreeCode();
+        } elseif ($this->isTaken($code)) {
+            $this->skipped[] = 'baris '.$this->getRowNumber().' ('.$code.', '.trim($row[2]).')';
+
+            return null;
+        }
+        $this->taken[mb_strtoupper($code)] = true;
+        $this->imported++;
+
+        // 6. Simpan ke Database
         return new Member([
             'gymkos_id' => $this->gymkosId,
-            'member_code' => trim($row[0] ?? ''),
+            'member_code' => $code,
             'name' => trim($row[2]),
             'phone' => ! empty(trim($row[3] ?? '')) ? trim($row[3]) : null,
             'join_date' => $joinDate,
             'membership_end_date' => $membershipEndDate,
             'status' => $status,
         ]);
+    }
+
+    private function isTaken(string $code): bool
+    {
+        $this->taken ??= Member::whereNotNull('member_code')->pluck('member_code')
+            ->mapWithKeys(fn ($c) => [mb_strtoupper(trim($c)) => true])->all();
+
+        return isset($this->taken[mb_strtoupper($code)]);
+    }
+
+    private function nextFreeCode(): string
+    {
+        $codes = app(MemberCodeService::class);
+        $this->nextNumber ??= $codes->lastNumber((int) $this->gymkosId) + 1;
+
+        do {
+            $code = $codes->format((int) $this->gymkosId, $this->nextNumber++);
+        } while ($this->isTaken($code));
+
+        return $code;
     }
 
     private function parseDate($value)

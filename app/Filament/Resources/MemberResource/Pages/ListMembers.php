@@ -4,6 +4,7 @@ namespace App\Filament\Resources\MemberResource\Pages;
 
 use App\Filament\Resources\MemberResource;
 use App\Imports\MemberImport;
+use App\Models\Gymkos;
 use Filament\Actions;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -11,6 +12,7 @@ use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ListMembers extends ListRecords
@@ -28,7 +30,7 @@ class ListMembers extends ListRecords
                     // Pilihan Cabang Gym (Opsional tapi recommended biar fleksibel)
                     Select::make('gymkos_id')
                         ->label('Pilih Cabang (Gym/Kos)')
-                        ->options(\App\Models\Gymkos::all()->pluck('name', 'id'))
+                        ->options(Gymkos::all()->pluck('name', 'id'))
                         ->default(2)
                         ->required(),
 
@@ -52,13 +54,23 @@ class ListMembers extends ListRecords
 
                     try {
                         // --- 2. JALANKAN IMPORT ---
-                        Excel::import(new MemberImport($data['gymkos_id']), $filePath);
+                        Excel::import($import = new MemberImport($data['gymkos_id']), $filePath);
 
-                        Notification::make()
-                            ->title('Berhasil!')
-                            ->body('Seluruh data member berhasil diimport ke database.')
-                            ->success()
-                            ->send();
+                        $skipped = $import->skipped;
+                        $notification = Notification::make()->title("{$import->imported} member berhasil diimport");
+
+                        if ($skipped === []) {
+                            $notification->success();
+                        } else {
+                            $shown = array_slice($skipped, 0, 20);
+                            $more = count($skipped) > 20 ? '<br>… dan '.(count($skipped) - 20).' baris lain.' : '';
+                            $notification->warning()->persistent()->body(new HtmlString(
+                                count($skipped).' baris dilewati karena ID member sudah dipakai:<br>'
+                                .implode('<br>', array_map('e', $shown)).$more
+                            ));
+                        }
+
+                        $notification->send();
                     } catch (\Exception $e) {
                         Notification::make()
                             ->title('Gagal Import')
