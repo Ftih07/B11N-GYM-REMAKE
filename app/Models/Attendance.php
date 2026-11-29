@@ -17,6 +17,7 @@ class Attendance extends Model
 
     // Status verifikasi absensi. Absen yang ditolak admin langsung dihapus, jadi tidak ada status "rejected".
     public const STATUS_VERIFIED = 'verified'; // dibuat admin / sudah dicek
+
     public const STATUS_PENDING = 'pending';   // absen mandiri (QR), menunggu dicek admin
 
     public const STATUS_LABELS = [

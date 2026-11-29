@@ -11,7 +11,9 @@ class MemberStatusChart extends ChartWidget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected static ?string $heading = 'Status Member Saat Ini';
+
     protected static ?string $maxHeight = '280px';
 
     public function getDescription(): ?string
@@ -21,10 +23,10 @@ class MemberStatusChart extends ChartWidget
 
         $parts = [];
         foreach ($a->branches() as $id => $name) {
-            $parts[] = $name . ': ' . number_format($data[$id]['nonaktif'] ?? 0);
+            $parts[] = $name.': '.number_format($data[$id]['nonaktif'] ?? 0);
         }
 
-        return 'Kondisi hari ini (tidak terpengaruh filter tanggal). Nonaktif tidak digambar: ' . implode(' | ', $parts);
+        return 'Kondisi hari ini (tidak terpengaruh filter tanggal). Nonaktif tidak digambar: '.implode(' | ', $parts);
     }
 
     protected function getData(): array
@@ -34,9 +36,9 @@ class MemberStatusChart extends ChartWidget
         $data = $a->memberStatusByBranch();
 
         $series = [
-            'aktif'  => ['Aktif (> 30 hari)', '#10b981'],
+            'aktif' => ['Aktif (> 30 hari)', '#10b981'],
             'segera' => ['Expired ≤ 30 hari', '#f59e0b'],
-            'lewat'  => ['Aktif tapi lewat masa berlaku', '#ef4444'],
+            'lewat' => ['Aktif tapi lewat masa berlaku', '#ef4444'],
         ];
 
         $datasets = [];

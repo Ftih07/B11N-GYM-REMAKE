@@ -11,7 +11,9 @@ class SalesInsights extends Widget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected static string $view = 'filament.widgets.sales-insights';
+
     protected int|string|array $columnSpan = 'full';
 
     protected function getViewData(): array

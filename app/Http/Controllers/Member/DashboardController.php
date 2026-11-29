@@ -3,17 +3,19 @@
 namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
+use App\Models\Blog;
+use App\Models\Member;
+use App\Models\MemberMeasurement;
+use App\Support\PrivateMedia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Blog;
-use App\Models\MemberMeasurement;
 
 class DashboardController extends Controller
 {
     public function index()
     {
         $user = Auth::user();
-        $member = \App\Models\Member::where('email', $user->email)->first();
+        $member = Member::where('email', $user->email)->first();
 
         // 1. Fetch Measurement History (For Charts)
         $history = $member ? $member->measurements()->latest()->get() : [];
@@ -37,16 +39,16 @@ class DashboardController extends Controller
         ]);
 
         // UBAH DI SINI: Ambil langsung dari tabel members
-        $member = \App\Models\Member::where('email', Auth::user()->email)->first();
+        $member = Member::where('email', Auth::user()->email)->first();
 
-        if (!$member) {
+        if (! $member) {
             return back()->with('error', 'Akun kamu belum terhubung dengan Member Gym.');
         }
 
         // Handle File Upload (Progress Photo)
         $photoPath = null;
         if ($request->hasFile('progress_photo')) {
-            $photoPath = $request->file('progress_photo')->store('progress_photos', \App\Support\PrivateMedia::DISK); // disk privat (SEC-10)
+            $photoPath = $request->file('progress_photo')->store('progress_photos', PrivateMedia::DISK); // disk privat (SEC-10)
         }
 
         // Save Measurement Data
@@ -66,7 +68,7 @@ class DashboardController extends Controller
 
     public function destroyMeasurement($id)
     {
-        $member = \App\Models\Member::where('email', Auth::user()->email)->first();
+        $member = Member::where('email', Auth::user()->email)->first();
         $measurement = MemberMeasurement::findOrFail($id);
 
         // Keamanan
@@ -76,7 +78,7 @@ class DashboardController extends Controller
 
         // Hapus foto dari storage (jika ada) biar server gak penuh
         if ($measurement->progress_photo) {
-            \App\Support\PrivateMedia::delete($measurement->progress_photo);
+            PrivateMedia::delete($measurement->progress_photo);
         }
 
         $measurement->delete();

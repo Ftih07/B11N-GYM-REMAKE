@@ -18,9 +18,13 @@ class RenewalRecap extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $navigationIcon = 'heroicon-o-table-cells';
+
     protected static ?string $navigationLabel = 'Rekap Perpanjangan';
+
     protected static ?string $title = 'Rekap Perpanjangan Member';
+
     protected static ?string $navigationGroup = 'Membership & Absensi';
+
     protected static ?int $navigationSort = 3;
 
     protected static string $view = 'filament.pages.renewal-recap';

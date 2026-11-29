@@ -3,7 +3,16 @@
 namespace App\Http\Controllers\Gym;
 
 use App\Http\Controllers\Controller;
-use App\Models\{About, Facilities, Trainer, Blog, CategoryTraining, Equipment, Gallery, Store, TrainingProgram, Testimoni};
+use App\Models\About;
+use App\Models\Blog;
+use App\Models\CategoryTraining;
+use App\Models\Equipment;
+use App\Models\Facilities;
+use App\Models\Gallery;
+use App\Models\Store;
+use App\Models\Testimoni;
+use App\Models\Trainer;
+use App\Models\TrainingProgram;
 
 class KingGymController extends Controller
 {
@@ -35,10 +44,11 @@ class KingGymController extends Controller
         $categories = CategoryTraining::whereIn('id', $groupedTrainingPrograms->keys())->get()->keyBy('id');
 
         // 5. Testimonials (Ensure minimum rating of 1)
-        $testimonis = \App\Models\Testimoni::where('gymkos_id', 2)
+        $testimonis = Testimoni::where('gymkos_id', 2)
             ->get()
             ->map(function ($testimoni) {
                 $testimoni->rating = max(1, $testimoni->rating); // Set minimal rating ke 1
+
                 return $testimoni;
             });
 

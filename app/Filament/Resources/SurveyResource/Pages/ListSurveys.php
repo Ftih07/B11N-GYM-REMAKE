@@ -3,12 +3,12 @@
 namespace App\Filament\Resources\SurveyResource\Pages;
 
 use App\Filament\Resources\SurveyResource;
+use App\Imports\SurveyImport;
 use Filament\Actions;
-use Filament\Resources\Pages\ListRecords;
 use Filament\Forms\Components\FileUpload;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Imports\SurveyImport; // Pastikan memanggil class Import yang kita buat sebelumnya
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\ListRecords; // Pastikan memanggil class Import yang kita buat sebelumnya
+use Maatwebsite\Excel\Facades\Excel;
 
 class ListSurveys extends ListRecords
 {
@@ -30,7 +30,7 @@ class ListSurveys extends ListRecords
                             'text/csv',
                             'text/plain',
                             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                            'application/vnd.ms-excel'
+                            'application/vnd.ms-excel',
                         ])
                         ->directory('imports') // File akan disimpan sementara di folder storage/app/public/imports
                         ->required(),

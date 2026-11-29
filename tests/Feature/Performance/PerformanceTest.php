@@ -4,6 +4,7 @@ namespace Tests\Feature\Performance;
 
 use App\Filament\Resources\FinanceResource\Pages\ListFinances;
 use App\Filament\Widgets\BiinIncomeChart;
+use App\Models\Finance;
 use App\Models\Member;
 use App\Models\User;
 use App\Services\AttendanceService;
@@ -137,8 +138,8 @@ class PerformanceTest extends TestCase
 
         Livewire::test(ListFinances::class)
             ->filterTable('bulan_tahun', ['month' => 2, 'year' => 2026])
-            ->assertCanSeeTableRecords(\App\Models\Finance::whereIn('description', ['F1', 'F2'])->get())
-            ->assertCanNotSeeTableRecords(\App\Models\Finance::whereIn('description', ['F0', 'F3', 'F4'])->get());
+            ->assertCanSeeTableRecords(Finance::whereIn('description', ['F1', 'F2'])->get())
+            ->assertCanNotSeeTableRecords(Finance::whereIn('description', ['F0', 'F3', 'F4'])->get());
     }
 
     // --- known-issues #27: label bulan grafik pendapatan ---

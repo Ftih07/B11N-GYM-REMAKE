@@ -12,7 +12,9 @@ class TopProductsChart extends ChartWidget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected static ?string $heading = 'Produk/Layanan Terlaris';
+
     protected static ?string $maxHeight = '320px';
 
     public ?string $filter = 'qty';
@@ -20,7 +22,7 @@ class TopProductsChart extends ChartWidget
     protected function getFilters(): ?array
     {
         return [
-            'qty'   => 'Jumlah terjual',
+            'qty' => 'Jumlah terjual',
             'total' => 'Nilai penjualan (Rp)',
         ];
     }

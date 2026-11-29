@@ -17,9 +17,9 @@ class Finance extends Model
     {
         return $this->belongsTo(Transaction::class);
     }
-    
+
     public function gymkos()
     {
-        return $this->belongsTo(Gymkos::class); 
+        return $this->belongsTo(Gymkos::class);
     }
 }

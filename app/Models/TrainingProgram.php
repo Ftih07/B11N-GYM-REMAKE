@@ -15,7 +15,7 @@ class TrainingProgram extends Model
         'gymkos_id',
         'description',
         'image',
-        'category_trainings_id'
+        'category_trainings_id',
     ];
 
     public function gymkos()
@@ -27,5 +27,4 @@ class TrainingProgram extends Model
     {
         return $this->belongsTo(CategoryTraining::class, 'category_trainings_id');
     }
-    
 }

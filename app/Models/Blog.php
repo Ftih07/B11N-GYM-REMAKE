@@ -2,9 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str; // <--- Jangan lupa import ini
 
 class Blog extends Model
@@ -26,7 +24,7 @@ class Blog extends Model
                 $blog->slug = Str::slug($blog->title);
             }
         });
-    }   
+    }
 
     public function scopePublished($query)
     {

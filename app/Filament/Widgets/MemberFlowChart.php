@@ -11,9 +11,13 @@ class MemberFlowChart extends ChartWidget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected static ?string $heading = 'Member Baru vs Perpanjangan per Bulan';
+
     protected static ?string $description = 'Member baru dihitung dari tanggal join; perpanjangan dari tanggal bayar di Riwayat Perpanjangan (tercatat sejak fitur ini dipakai).';
+
     protected static ?string $maxHeight = '280px';
+
     protected int|string|array $columnSpan = 'full';
 
     protected function getData(): array

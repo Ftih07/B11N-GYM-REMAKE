@@ -16,8 +16,8 @@ return new class extends Migration
             Schema::table('products', function (Blueprint $table) {
                 // Hapus Foreign Key dulu (format default: namaTabel_namaKolom_foreign)
                 // Kita pakai array syntax biar aman: dropForeign(['nama_kolom'])
-                $table->dropForeign(['gymkos_id']); 
-                
+                $table->dropForeign(['gymkos_id']);
+
                 // Baru hapus kolomnya
                 $table->dropColumn('gymkos_id');
             });
@@ -74,7 +74,7 @@ return new class extends Migration
         Schema::table('banners', function (Blueprint $table) {
             $table->foreignId('gymkos_id')->nullable()->constrained('gymkos')->cascadeOnDelete();
         });
-        
+
         Schema::table('stores', function (Blueprint $table) {
             $table->foreignId('gymkos_id')->nullable()->constrained('gymkos')->cascadeOnDelete();
         });

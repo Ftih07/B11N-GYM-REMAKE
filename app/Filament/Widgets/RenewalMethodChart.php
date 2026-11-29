@@ -11,7 +11,9 @@ class RenewalMethodChart extends ChartWidget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected static ?string $heading = 'Metode Bayar Perpanjangan';
+
     protected static ?string $maxHeight = '280px';
 
     protected function getData(): array

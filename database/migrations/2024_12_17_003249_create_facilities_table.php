@@ -16,8 +16,8 @@ return new class extends Migration
             $table->string('title');
             $table->text('description');
             $table->string('image');
-            $table->foreignId('gymkos_id') 
-                ->constrained('gymkos') 
+            $table->foreignId('gymkos_id')
+                ->constrained('gymkos')
                 ->onDelete('cascade');
             $table->timestamps();
         });

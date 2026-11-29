@@ -26,15 +26,17 @@ return [
         'url' => 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js',
         'integrity' => 'sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu',
     ],
+    // Swiper 12.2.0: 11.x terkena GHSA-hmx5-qpq5-p643 (prototype pollution, perbaikan 12.1.2+). Bukan 14.x karena
+    // 14 hanya mendukung browser 2023+ (Chrome 110 / Safari 16.4); HP lama member masih perlu slider berjalan.
     'swiper-css' => [
         'type' => 'css',
-        'url' => 'https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css',
-        'integrity' => 'sha384-gAPqlBuTCdtVcYt9ocMOYWrnBZ4XSL6q+4eXqwNycOr4iFczhNKtnYhF3NEXJM51',
+        'url' => 'https://cdn.jsdelivr.net/npm/swiper@12.2.0/swiper-bundle.min.css',
+        'integrity' => 'sha384-+eoVPirEHy8XSrf7sRozx+2OTKCWm1qfVFWnQ7qiXW6vAb+GUXRw4gq7sU+hq6HG',
     ],
     'swiper-js' => [
         'type' => 'js',
-        'url' => 'https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js',
-        'integrity' => 'sha384-2UI1PfnXFjVMQ7/ZDEF70CR943oH3v6uZrFQGGqJYlvhh4g6z6uVktxYbOlAczav',
+        'url' => 'https://cdn.jsdelivr.net/npm/swiper@12.2.0/swiper-bundle.min.js',
+        'integrity' => 'sha384-TmUUNA9gRm9TspAqMh20CdxlcwkNFW3UyIOibSljonhpJ1UfGenJDyQvO/EbWwpW',
     ],
     'remixicon3' => [
         'type' => 'css',

@@ -12,12 +12,12 @@ return new class extends Migration
             // verified = sudah dicek / dibuat admin, pending = absen mandiri (QR) yang menunggu dicek,
             // rejected = ditolak admin (tidak dihitung sebagai kunjungan).
             // Data lama otomatis berstatus verified.
-            if (!Schema::hasColumn('attendances', 'status')) {
+            if (! Schema::hasColumn('attendances', 'status')) {
                 $table->string('status', 20)->default('verified')->after('method');
             }
 
             // Nama panggilan yang diketik member saat absen mandiri (untuk dicocokkan admin).
-            if (!Schema::hasColumn('attendances', 'nickname')) {
+            if (! Schema::hasColumn('attendances', 'nickname')) {
                 $table->string('nickname')->nullable()->after('visitor_name');
             }
         });

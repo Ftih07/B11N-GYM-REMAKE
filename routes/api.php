@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
 
 Route::post('/v1/sync/daily-recap', function (Request $request) {
     // 1. CEK API KEY
@@ -100,12 +101,12 @@ Route::post('/v1/sync/daily-recap', function (Request $request) {
             ], 201);
         });
 
-    } catch (\Illuminate\Validation\ValidationException $ve) {
+    } catch (ValidationException $ve) {
         return response()->json([
             'status' => 'validation_error',
             'errors' => $ve->errors(),
         ], 422);
-    } catch (\Throwable $th) {
+    } catch (Throwable $th) {
         // Detail galat hanya ke log; klien cukup menerima pesan generik.
         Log::error('OCR daily-recap gagal', ['exception' => $th]);
 

@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\Product;
+use Illuminate\Console\Command;
 
 class GenerateProductSlugs extends Command
 {
@@ -20,6 +20,7 @@ class GenerateProductSlugs extends Command
 
         if ($products->isEmpty()) {
             $this->info('Aman! Semua produk sudah memiliki slug.');
+
             return;
         }
 
@@ -32,6 +33,6 @@ class GenerateProductSlugs extends Command
         });
 
         $this->newLine();
-        $this->info('Selesai! Berhasil meng-generate slug untuk ' . $products->count() . ' produk!');
+        $this->info('Selesai! Berhasil meng-generate slug untuk '.$products->count().' produk!');
     }
 }

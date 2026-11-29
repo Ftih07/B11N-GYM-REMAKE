@@ -2,29 +2,33 @@
 
 namespace App\Filament\Resources;
 
+use App\Exports\ProductExport;
 use App\Filament\Resources\ProductResource\Pages;
 use App\Models\Product;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Forms\Components\Section;
-use Filament\Forms\Components\Grid;
+use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Builder;
-use App\Exports\ProductExport;
-use Maatwebsite\Excel\Facades\Excel;
 use Filament\Tables\Actions\Action;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ProductResource extends Resource
 {
     // --- PENGATURAN NAVIGASI ---
     protected static ?string $navigationGroup = 'Manajemen Toko';
+
     protected static ?string $navigationLabel = 'Katalog Produk';
+
     protected static ?string $pluralModelLabel = 'Data Produk';
+
     protected static ?int $navigationSort = 6;
+
     protected static ?string $model = Product::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-shopping-bag'; // Ikon: Tas Belanja
 
     public static function getNavigationBadge(): ?string
@@ -136,7 +140,7 @@ class ProductResource extends Resource
                 // Nama Produk & Varian digabung biar hemat tempat
                 Tables\Columns\TextColumn::make('name')
                     ->label('Produk')
-                    ->description(fn(Product $record): string => $record->flavour ?? '-') // Subtitle di bawah nama
+                    ->description(fn (Product $record): string => $record->flavour ?? '-') // Subtitle di bawah nama
                     ->searchable()
                     ->sortable()
                     ->weight('bold'),
@@ -158,12 +162,12 @@ class ProductResource extends Resource
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'ready' => 'success', // Hijau
                         'soldout' => 'danger', // Merah
                         default => 'gray',
                     })
-                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
                         'ready' => 'Tersedia',
                         'soldout' => 'Habis',
                         default => $state,
@@ -203,7 +207,7 @@ class ProductResource extends Resource
                     ->color('success')
                     ->action(function () {
                         return Excel::download(
-                            new ProductExport(),
+                            new ProductExport,
                             'Katalog-Semua-Produk.xlsx'
                         );
                     }),
@@ -245,7 +249,8 @@ class ProductResource extends Resource
     // 4. Judul Utama di Hasil Pencarian
     public static function getGlobalSearchResultTitle(Model $record): string
     {
-        $flavour = $record->flavour ? " ({$record->flavour})" : "";
+        $flavour = $record->flavour ? " ({$record->flavour})" : '';
+
         return "{$record->name}{$flavour}";
     }
 
@@ -254,7 +259,7 @@ class ProductResource extends Resource
     {
         return [
             'Kategori' => $record->categoryproduct ? $record->categoryproduct->name : '-',
-            'Harga' => 'Rp ' . number_format($record->price, 0, ',', '.'),
+            'Harga' => 'Rp '.number_format($record->price, 0, ',', '.'),
             'Status' => $record->status === 'ready' ? '✅ Tersedia' : '❌ Habis',
             'Toko/Lokasi' => $record->store ? $record->store->title : '-',
         ];

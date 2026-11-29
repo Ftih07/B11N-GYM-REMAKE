@@ -3,23 +3,26 @@
 namespace App\Exports;
 
 use App\Models\Finance;
-use Maatwebsite\Excel\Concerns\FromQuery;
+use App\Support\MonthRange;
 use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use Maatwebsite\Excel\Concerns\WithColumnFormatting;
-use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class FinanceExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize, WithStyles, WithColumnFormatting
+class FinanceExport implements FromQuery, ShouldAutoSize, WithColumnFormatting, WithHeadings, WithMapping, WithStyles
 {
     use Exportable;
 
     protected $month;
+
     protected $year;
+
     protected $gymkosId; // 1. Properti baru
 
     // --- CONSTRUCTOR ---
@@ -36,9 +39,8 @@ class FinanceExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoS
     public function query()
     {
         $query = Finance::query()
-            ->with('gymkos') // Eager load the branch relationship for speed
-            ->whereYear('date', $this->year)  // Filter Year
-            ->whereMonth('date', $this->month); // Filter Month
+            ->with('gymkos'); // Eager load the branch relationship for speed
+        MonthRange::apply($query, 'date', $this->year, $this->month); // rentang bulan (PERF-04)
 
         // 4. Filter berdasarkan gymkos_id jika ada pilihan
         if ($this->gymkosId !== null) {
@@ -98,7 +100,7 @@ class FinanceExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoS
                     'startColor' => ['argb' => 'FFFFFF00'], // YELLOW Background
                 ],
                 'alignment' => [
-                    'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER, // Center align
+                    'horizontal' => Alignment::HORIZONTAL_CENTER, // Center align
                 ],
             ],
         ];

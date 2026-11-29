@@ -19,4 +19,4 @@ class UpdateRoomTypeEnum extends Migration
             $table->enum('room_type', ['750rb - AC', '350rb - Non AC'])->change();
         });
     }
-};
+}

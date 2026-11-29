@@ -3,20 +3,23 @@
 namespace App\Exports;
 
 use App\Models\Attendance;
-use Maatwebsite\Excel\Concerns\FromQuery;
+use App\Support\MonthRange;
 use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class AttendanceExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
+class AttendanceExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping, WithStyles
 {
     use Exportable;
 
     protected $month;
+
     protected $year;
 
     // --- CONSTRUCTOR ---
@@ -31,10 +34,10 @@ class AttendanceExport implements FromQuery, WithHeadings, WithMapping, ShouldAu
     // Fetches the raw data from the database based on the filters
     public function query()
     {
-        return Attendance::query()
-            ->with('member') // Eager load 'member' to speed up the process
-            ->whereYear('check_in_time', $this->year)  // Filter by Year
-            ->whereMonth('check_in_time', $this->month) // Filter by Month
+        $query = Attendance::query()
+            ->with('member'); // Eager load 'member' to speed up the process
+
+        return MonthRange::apply($query, 'check_in_time', $this->year, $this->month) // rentang bulan (PERF-04)
             ->orderBy('check_in_time', 'desc'); // Sort by newest first
     }
 
@@ -49,7 +52,7 @@ class AttendanceExport implements FromQuery, WithHeadings, WithMapping, ShouldAu
         // Logic: Determine Membership Status
         $statusMember = $attendance->member_id
             ? 'Member Tetap' // Permanent Member
-            : 'Non-Member (' . ($attendance->visitor_phone ?? '-') . ')'; // Visitor + Phone
+            : 'Non-Member ('.($attendance->visitor_phone ?? '-').')'; // Visitor + Phone
 
         // Logic: Translate 'Visit Type' to Indonesian
         $tipeKunjungan = match ($attendance->visit_type) {
@@ -107,7 +110,7 @@ class AttendanceExport implements FromQuery, WithHeadings, WithMapping, ShouldAu
                     'startColor' => ['argb' => 'FFFFFF00'], // YELLOW Background color
                 ],
                 'alignment' => [
-                    'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER, // Center align text
+                    'horizontal' => Alignment::HORIZONTAL_CENTER, // Center align text
                 ],
             ],
         ];

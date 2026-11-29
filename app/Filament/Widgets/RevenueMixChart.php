@@ -12,8 +12,11 @@ class RevenueMixChart extends ChartWidget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected static ?string $heading = 'Membership vs Produk';
+
     protected static ?string $description = 'Dihitung dari item transaksi, dipisah per paket membership.';
+
     protected static ?string $maxHeight = '280px';
 
     public ?string $filter = 'total';
@@ -22,7 +25,7 @@ class RevenueMixChart extends ChartWidget
     {
         return [
             'total' => 'Nilai penjualan (Rp)',
-            'qty'   => 'Jumlah terjual',
+            'qty' => 'Jumlah terjual',
         ];
     }
 
@@ -34,11 +37,11 @@ class RevenueMixChart extends ChartWidget
         $mix = $a->revenueMix();
 
         $groups = [
-            'bulanan'         => ['Membership Bulanan', '#f59e0b'],
-            'mingguan'        => ['Membership Mingguan', '#fbbf24'],
-            'harian'          => ['Membership Harian', '#fcd34d'],
+            'bulanan' => ['Membership Bulanan', '#f59e0b'],
+            'mingguan' => ['Membership Mingguan', '#fbbf24'],
+            'harian' => ['Membership Harian', '#fcd34d'],
             'membership_lain' => ['Membership Lainnya', '#a16207'],
-            'produk'          => ['Produk Eceran', '#3b82f6'],
+            'produk' => ['Produk Eceran', '#3b82f6'],
         ];
 
         $datasets = [];

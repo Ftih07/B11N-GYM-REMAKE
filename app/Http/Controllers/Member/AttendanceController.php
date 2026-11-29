@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
+use App\Models\Member;
 use Illuminate\Support\Facades\Auth;
 
 class AttendanceController extends Controller
@@ -12,7 +13,7 @@ class AttendanceController extends Controller
         $user = Auth::user();
 
         // UBAH BAGIAN INI: Query langsung ke tabel members
-        $member = \App\Models\Member::where('email', $user->email)->first();
+        $member = Member::where('email', $user->email)->first();
 
         // Fetch Attendance History (Paginated)
         // Logika ternary ($member ? ...) ini sudah sangat aman

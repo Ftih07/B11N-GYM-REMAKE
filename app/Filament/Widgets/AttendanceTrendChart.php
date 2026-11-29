@@ -11,8 +11,11 @@ class AttendanceTrendChart extends ChartWidget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected static ?string $heading = 'Kunjungan per Bulan';
+
     protected static ?string $maxHeight = '280px';
+
     protected int|string|array $columnSpan = 'full';
 
     protected function getData(): array

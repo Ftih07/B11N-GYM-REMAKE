@@ -24,20 +24,20 @@ class ListAttendances extends ListRecords
                 ->icon('heroicon-o-exclamation-triangle')
                 ->badge($pending > 0 ? $pending : null)
                 ->badgeColor('warning')
-                ->modifyQueryUsing(fn(Builder $query) => $query->where('status', Attendance::STATUS_PENDING)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', Attendance::STATUS_PENDING)),
 
             'all' => Tab::make('Semua Cabang')->icon('heroicon-o-building-storefront'),
         ];
 
         $gyms = Gymkos::query()
-            ->whereIn('id', fn($sub) => $sub->select('gymkos_id')->from('attendances'))
+            ->whereIn('id', fn ($sub) => $sub->select('gymkos_id')->from('attendances'))
             ->orderBy('id')
             ->get();
 
         foreach ($gyms as $gym) {
-            $tabs['gym_' . $gym->id] = Tab::make($gym->name)
+            $tabs['gym_'.$gym->id] = Tab::make($gym->name)
                 ->icon('heroicon-o-map-pin')
-                ->modifyQueryUsing(fn(Builder $query) => $query->where('gymkos_id', $gym->id));
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('gymkos_id', $gym->id));
         }
 
         return $tabs;
@@ -45,7 +45,7 @@ class ListAttendances extends ListRecords
 
     // Buka langsung di "Perlu Dicek" kalau ada yang menunggu, supaya karyawan tidak perlu mencari.
     // Hapus method ini kalau ingin selalu mulai dari "Semua Cabang".
-    public function getDefaultActiveTab(): string | int | null
+    public function getDefaultActiveTab(): string|int|null
     {
         return Attendance::where('status', Attendance::STATUS_PENDING)->exists() ? 'pending' : 'all';
     }

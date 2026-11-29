@@ -27,11 +27,11 @@ class AttendanceService
     {
         $value = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $input));
 
-        if (!preg_match('/^([BK])([0-9O]{1,5})$/', $value, $m)) {
+        if (! preg_match('/^([BK])([0-9O]{1,5})$/', $value, $m)) {
             return null;
         }
 
-        return $m[1] . '-' . str_pad(str_replace('O', '0', $m[2]), 5, '0', STR_PAD_LEFT);
+        return $m[1].'-'.str_pad(str_replace('O', '0', $m[2]), 5, '0', STR_PAD_LEFT);
     }
 
     public function findMemberByCode(?string $input): ?Member
@@ -79,7 +79,7 @@ class AttendanceService
         }
 
         // Kunci per member: mencegah ketuk ganda / dua perangkat sekaligus mencatat dua kali.
-        $result = Cache::lock('attendance-member-' . $member->id, 10)->get(
+        $result = Cache::lock('attendance-member-'.$member->id, 10)->get(
             function () use ($member, $gymId, $method, $status, $nickname, $payload) {
                 // Absen yang ditolak admin sudah dihapus, jadi member asli boleh absen lagi.
                 $existing = Attendance::with('gymkos')
@@ -151,10 +151,10 @@ class AttendanceService
         return [
             'status' => 'success',
             'attendance_id' => $attendance->id,
-            'member_name' => $name . ' (Non-Member)',
-            'photo_url' => 'https://ui-avatars.com/api/?name=' . urlencode($name) . '&background=random',
-            'message' => 'Paket: ' . ($visitType === 'weekly' ? 'Mingguan' : 'Harian')
-                . ($paymentMethod ? ' • ' . Attendance::PAYMENT_METHODS[$paymentMethod] : ''),
+            'member_name' => $name.' (Non-Member)',
+            'photo_url' => 'https://ui-avatars.com/api/?name='.urlencode($name).'&background=random',
+            'message' => 'Paket: '.($visitType === 'weekly' ? 'Mingguan' : 'Harian')
+                .($paymentMethod ? ' • '.Attendance::PAYMENT_METHODS[$paymentMethod] : ''),
             'email' => '-',
             'phone' => '-',
             'member_code' => null,

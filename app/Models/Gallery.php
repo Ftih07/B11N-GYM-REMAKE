@@ -13,7 +13,7 @@ class Gallery extends Model
     protected $fillable = [
         'title',
         'image',
-        'gymkos_id'
+        'gymkos_id',
     ];
 
     public function gymkos()

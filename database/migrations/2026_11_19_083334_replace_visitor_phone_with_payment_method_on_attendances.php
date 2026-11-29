@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('attendances', function (Blueprint $table) {
             // Metode pembayaran tamu (non-member). Boleh kosong.
-            if (!Schema::hasColumn('attendances', 'payment_method')) {
+            if (! Schema::hasColumn('attendances', 'payment_method')) {
                 $table->string('payment_method')->nullable()->after('visit_type');
             }
 
@@ -24,7 +24,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('attendances', function (Blueprint $table) {
-            if (!Schema::hasColumn('attendances', 'visitor_phone')) {
+            if (! Schema::hasColumn('attendances', 'visitor_phone')) {
                 $table->string('visitor_phone')->nullable()->after('visitor_name');
             }
 

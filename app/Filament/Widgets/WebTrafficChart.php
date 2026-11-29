@@ -3,12 +3,13 @@
 namespace App\Filament\Widgets;
 
 use App\Models\WebVisitor;
-use Filament\Widgets\ChartWidget;
 use Carbon\Carbon;
+use Filament\Widgets\ChartWidget;
 
 class WebTrafficChart extends ChartWidget
 {
     protected static ?string $heading = 'Traffic Pengunjung Website (Unique)';
+
     protected static ?int $sort = 4;
 
     protected function getData(): array
