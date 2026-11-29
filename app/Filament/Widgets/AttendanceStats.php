@@ -12,6 +12,7 @@ class AttendanceStats extends StatsOverviewWidget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected int|string|array $columnSpan = 'full';
 
     protected function getColumns(): int
@@ -27,7 +28,7 @@ class AttendanceStats extends StatsOverviewWidget
         }
 
         return [
-            abs($g) . '% vs periode lalu',
+            abs($g).'% vs periode lalu',
             $g >= 0 ? 'heroicon-m-arrow-trending-up' : 'heroicon-m-arrow-trending-down',
             $g >= 0 ? 'success' : 'danger',
         ];

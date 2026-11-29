@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Middleware\EnsureTwoFactorAuthenticated;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrackVisitor;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,11 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
-            'two-factor' => \App\Http\Middleware\EnsureTwoFactorAuthenticated::class,
+            'two-factor' => EnsureTwoFactorAuthenticated::class,
         ]);
-        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [
-            \App\Http\Middleware\TrackVisitor::class,
+            TrackVisitor::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

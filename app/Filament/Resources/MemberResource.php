@@ -5,8 +5,11 @@ namespace App\Filament\Resources;
 use App\Exports\MemberExport;
 use App\Filament\Resources\MemberResource\Pages;
 use App\Filament\Resources\MemberResource\RelationManagers;
+use App\Models\Gymkos;
 use App\Models\Member;
+use App\Models\MembershipRenewal;
 use App\Services\MemberCodeService;
+use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
@@ -36,7 +39,7 @@ class MemberResource extends Resource
     {
         return parent::getEloquentQuery()->addSelect([
             'members.*',
-            'last_renewal_method' => \App\Models\MembershipRenewal::select('payment_method')
+            'last_renewal_method' => MembershipRenewal::select('payment_method')
                 ->whereColumn('member_id', 'members.id')
                 ->orderByDesc('paid_at')
                 ->orderByDesc('id')
@@ -62,7 +65,7 @@ class MemberResource extends Resource
                     ->columns(2)
                     ->schema([
                         // 1. CABANG (GYM/KOS)
-                        Forms\Components\Select::make('gymkos_id')
+                        Select::make('gymkos_id')
                             ->relationship('gymkos', 'name', fn (Builder $query) => $query->whereIn('id', [1, 2]))
                             ->label('Cabang Gym')
                             ->required()
@@ -125,22 +128,22 @@ class MemberResource extends Resource
                             ->live()
                             ->afterStateUpdated(function ($state, Forms\Set $set) {
                                 if ($state) {
-                                    $isActive = \Carbon\Carbon::parse($state)->endOfDay()->isFuture() || \Carbon\Carbon::parse($state)->isToday();
+                                    $isActive = Carbon::parse($state)->endOfDay()->isFuture() || Carbon::parse($state)->isToday();
                                     $set('status', $isActive ? 'active' : 'inactive');
                                 }
                             }),
 
                         // 9. METODE PEMBAYARAN
-                        Forms\Components\Select::make('payment_method')
+                        Select::make('payment_method')
                             ->label('Metode Pembayaran (Perpanjangan)')
-                            ->options(\App\Models\MembershipRenewal::PAYMENT_METHODS)
+                            ->options(MembershipRenewal::PAYMENT_METHODS)
                             // Selalu kosong saat form dibuka: diisi hanya bila ada pembayaran baru. Setelah disimpan,
                             // nilainya masuk ke Riwayat Perpanjangan lalu field dikosongkan lagi (lihat EditMember/CreateMember).
-                            ->afterStateHydrated(fn (Forms\Components\Select $component) => $component->state(null))
+                            ->afterStateHydrated(fn (Select $component) => $component->state(null))
                             ->helperText('Isi bila ada pembayaran baru (saat daftar/perpanjang). Wajib diisi jika "Berlaku Sampai" dimajukan.'),
 
                         // 10. STATUS
-                        Forms\Components\Select::make('status')
+                        Select::make('status')
                             ->label('Status Membership')
                             ->options([
                                 'active' => 'Aktif',
@@ -189,7 +192,7 @@ class MemberResource extends Resource
                 Tables\Columns\ImageColumn::make('picture')
                     ->label('Foto')
                     // Foto di disk privat → URL route terlindungi (SEC-10)
-                    ->getStateUsing(fn (\App\Models\Member $record): ?string => $record->photo_url)
+                    ->getStateUsing(fn (Member $record): ?string => $record->photo_url)
                     ->circular()
                     ->defaultImageUrl('https://ui-avatars.com/api/?name=Member&background=0D8ABC&color=fff'),
 
@@ -308,7 +311,7 @@ class MemberResource extends Resource
                     ->form([
                         Select::make('gymkos_id')
                             ->label('Cabang Gym')
-                            ->options(\App\Models\Gymkos::whereIn('id', [1, 2])->pluck('name', 'id'))
+                            ->options(Gymkos::whereIn('id', [1, 2])->pluck('name', 'id'))
                             ->placeholder('Semua Cabang (B11N & K1NG)')
                             ->default(null),
 
@@ -336,7 +339,7 @@ class MemberResource extends Resource
                         Select::make('year')
                             ->label('Tahun Bergabung')
                             ->options(function () {
-                                $years = range(\Carbon\Carbon::now()->year - 5, \Carbon\Carbon::now()->year + 1);
+                                $years = range(Carbon::now()->year - 5, Carbon::now()->year + 1);
 
                                 return array_combine($years, $years);
                             })
@@ -346,7 +349,7 @@ class MemberResource extends Resource
                     ])
                     ->action(function (array $data) {
                         $gymkosId = $data['gymkos_id'] ?? null;
-                        $gymName = $gymkosId ? \App\Models\Gymkos::find($gymkosId)->name : 'Semua-Cabang';
+                        $gymName = $gymkosId ? Gymkos::find($gymkosId)->name : 'Semua-Cabang';
 
                         if ($data['mode'] === 'all') {
                             $filename = "Semua-Data-Member-{$gymName}-".date('d-m-Y').'.xlsx';
@@ -420,7 +423,7 @@ class MemberResource extends Resource
             'No. HP' => $record->phone ?? '-',
             'Cabang' => $record->gymkos ? $record->gymkos->name : '-',
             'Status' => $record->status === 'active' ? '🟢 Aktif' : '🔴 Expired',
-            'Expired Pada' => $record->membership_end_date ? \Carbon\Carbon::parse($record->membership_end_date)->format('d M Y') : '-',
+            'Expired Pada' => $record->membership_end_date ? Carbon::parse($record->membership_end_date)->format('d M Y') : '-',
         ];
     }
 

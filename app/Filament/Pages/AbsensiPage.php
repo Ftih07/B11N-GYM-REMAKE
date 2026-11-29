@@ -2,19 +2,19 @@
 
 namespace App\Filament\Pages;
 
-use Filament\Pages\Page;
-use App\Models\Member;
 use App\Models\Attendance;
 use App\Models\Gymkos;
+use App\Models\Member;
 use App\Services\AttendanceService;
-use Filament\Notifications\Notification;
+use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Radio;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Get;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
 
 class AbsensiPage extends Page implements HasForms
@@ -23,9 +23,13 @@ class AbsensiPage extends Page implements HasForms
 
     // --- NAVIGATION CONFIG ---
     protected static ?string $navigationIcon = 'heroicon-o-camera';
+
     protected static ?string $navigationLabel = 'Absensi Harian';
+
     protected static ?string $title = 'Absensi Member & Tamu';
+
     protected static ?string $navigationGroup = 'Membership & Absensi';
+
     protected static ?int $navigationSort = 2;
 
     protected static string $view = 'filament.pages.absensi-page';
@@ -47,7 +51,7 @@ class AbsensiPage extends Page implements HasForms
     {
         // Tolak id di luar daftar (mis. kost), termasuk kalau dipanggil manual lewat Livewire.
         // Daftar gym diatur di AttendanceService::GYM_IDS (dipakai juga oleh absen mandiri).
-        if (!in_array((int) $id, AttendanceService::GYM_IDS, true)) {
+        if (! in_array((int) $id, AttendanceService::GYM_IDS, true)) {
             return;
         }
 
@@ -64,22 +68,22 @@ class AbsensiPage extends Page implements HasForms
     protected function memberOptionHtml(Member $member): string
     {
         $avatarUrl = $member->photo_url
-            ?? 'https://ui-avatars.com/api/?name=' . urlencode($member->name) . '&background=random';
+            ?? 'https://ui-avatars.com/api/?name='.urlencode($member->name).'&background=random';
 
         $name = e($member->name);
         $detail = e(collect([$member->email, $member->phone])->filter()->implode(' • ') ?: '-');
 
         $codeBadge = $member->member_code
             ? '<span style="display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9999px;background:#fef9c3;color:#854d0e;font-size:11px;font-weight:700;">'
-            . e($member->member_code) . '</span>'
+            .e($member->member_code).'</span>'
             : '';
 
         return '
             <div class="flex items-center gap-3 py-1">
-                <img src="' . e($avatarUrl) . '" class="w-10 h-10 rounded-full object-cover border border-gray-200">
+                <img src="'.e($avatarUrl).'" class="w-10 h-10 rounded-full object-cover border border-gray-200">
                 <div class="flex flex-col text-left">
-                    <span class="font-bold text-gray-800 dark:text-white">' . $name . $codeBadge . '</span>
-                    <span class="text-xs text-gray-500 dark:text-gray-400">' . $detail . '</span>
+                    <span class="font-bold text-gray-800 dark:text-white">'.$name.$codeBadge.'</span>
+                    <span class="text-xs text-gray-500 dark:text-gray-400">'.$detail.'</span>
                 </div>
             </div>
         ';
@@ -99,14 +103,14 @@ class AbsensiPage extends Page implements HasForms
                     ->default('member')
                     ->inline()
                     ->live()
-                    ->afterStateUpdated(fn($state, callable $set) => $set('member_id', null)),
+                    ->afterStateUpdated(fn ($state, callable $set) => $set('member_id', null)),
 
                 Select::make('member_id')
                     ->label('Cari Member')
                     ->placeholder('Ketik nama, Member ID, email, atau no. hp...')
                     ->searchable()
-                    ->visible(fn(Get $get) => $get('attendance_type') === 'member')
-                    ->required(fn(Get $get) => $get('attendance_type') === 'member')
+                    ->visible(fn (Get $get) => $get('attendance_type') === 'member')
+                    ->required(fn (Get $get) => $get('attendance_type') === 'member')
                     ->getSearchResultsUsing(function (string $search): array {
                         $search = trim($search);
 
@@ -122,7 +126,7 @@ class AbsensiPage extends Page implements HasForms
                             ->orderBy('name')
                             ->limit(10)
                             ->get()
-                            ->mapWithKeys(fn(Member $member) => [
+                            ->mapWithKeys(fn (Member $member) => [
                                 $member->id => $this->memberOptionHtml($member),
                             ])
                             ->all();
@@ -137,8 +141,8 @@ class AbsensiPage extends Page implements HasForms
 
                 TextInput::make('visitor_name')
                     ->label('Nama Pengunjung')
-                    ->required(fn(Get $get) => $get('attendance_type') === 'visitor')
-                    ->visible(fn(Get $get) => $get('attendance_type') === 'visitor'),
+                    ->required(fn (Get $get) => $get('attendance_type') === 'visitor')
+                    ->visible(fn (Get $get) => $get('attendance_type') === 'visitor'),
 
                 Select::make('visit_type')
                     ->label('Paket Kunjungan')
@@ -147,15 +151,15 @@ class AbsensiPage extends Page implements HasForms
                         'weekly' => 'Mingguan (Weekly Pass)',
                     ])
                     ->default('daily')
-                    ->required(fn(Get $get) => $get('attendance_type') === 'visitor')
-                    ->visible(fn(Get $get) => $get('attendance_type') === 'visitor'),
+                    ->required(fn (Get $get) => $get('attendance_type') === 'visitor')
+                    ->visible(fn (Get $get) => $get('attendance_type') === 'visitor'),
 
                 Select::make('payment_method')
                     ->label('Metode Pembayaran')
                     ->placeholder('Tidak diisi')
                     ->options(Attendance::PAYMENT_METHODS)
                     ->nullable()
-                    ->visible(fn(Get $get) => $get('attendance_type') === 'visitor'),
+                    ->visible(fn (Get $get) => $get('attendance_type') === 'visitor'),
             ])
             ->statePath('data');
     }
@@ -182,8 +186,9 @@ class AbsensiPage extends Page implements HasForms
     public function submitManualAttendance()
     {
         // Keamanan: Tolak submit jika belum pilih lokasi
-        if (!$this->selectedGymId) {
-            Notification::make()->title("Silakan pilih lokasi Gym terlebih dahulu!")->danger()->send();
+        if (! $this->selectedGymId) {
+            Notification::make()->title('Silakan pilih lokasi Gym terlebih dahulu!')->danger()->send();
+
             return;
         }
 
@@ -219,13 +224,13 @@ class AbsensiPage extends Page implements HasForms
     public function submitFaceAttendance($memberId)
     {
         // Keamanan: Tolak dari javascript jika lokasi belum dipilih
-        if (!$this->selectedGymId) {
+        if (! $this->selectedGymId) {
             return ['status' => 'error', 'message' => 'Pilih lokasi terlebih dahulu.'];
         }
 
         $member = Member::find($memberId);
 
-        if (!$member) {
+        if (! $member) {
             return ['status' => 'error', 'message' => 'Member not found.'];
         }
 
@@ -240,7 +245,7 @@ class AbsensiPage extends Page implements HasForms
         return DB::table('members')
             ->whereNotNull('face_descriptor')
             ->get(['id', 'name', 'face_descriptor'])
-            ->map(fn($member) => [
+            ->map(fn ($member) => [
                 'id' => $member->id,
                 'name' => $member->name,
                 'descriptor' => $member->face_descriptor, // string JSON, di-parse oleh JS

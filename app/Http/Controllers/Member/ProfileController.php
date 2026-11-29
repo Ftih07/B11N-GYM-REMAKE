@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
+use App\Models\Member;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,7 +14,7 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         // UBAH BAGIAN INI: Ambil langsung dari database, bukan dari relasi auth
-        $member = \App\Models\Member::where('email', $user->email)->first();
+        $member = Member::where('email', $user->email)->first();
 
         return view('member.profile', compact('user', 'member'));
     }
@@ -28,7 +29,7 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         // UBAH BAGIAN INI JUGA
-        $member = \App\Models\Member::where('email', $user->email)->first();
+        $member = Member::where('email', $user->email)->first();
 
         // Update Member Details
         if ($member) {
@@ -36,6 +37,7 @@ class ProfileController extends Controller
                 'phone' => $request->phone,
                 'address' => $request->address,
             ]);
+
             return back()->with('success', 'Profil berhasil diperbarui!');
         }
 

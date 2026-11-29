@@ -3,7 +3,9 @@
 namespace Tests\Feature\Privacy;
 
 use App\Filament\Pages\AbsensiPage;
+use App\Filament\Resources\MemberResource;
 use App\Filament\Resources\SurveyResource;
+use App\Filament\Resources\TransactionResource;
 use App\Models\Member;
 use App\Models\User;
 use App\Models\WebVisitor;
@@ -141,11 +143,11 @@ class PrivacyAndFilesTest extends TestCase
         ]);
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
-        $this->get(\App\Filament\Resources\MemberResource::getUrl('edit', ['record' => $member]))
+        $this->get(MemberResource::getUrl('edit', ['record' => $member]))
             ->assertOk()
             ->assertSee(str_replace('/', '\\/', route('media.member-photo', $member)), false);
-        $this->get(\App\Filament\Resources\TransactionResource::getUrl('edit', ['record' => $trxId]))->assertOk();
-        $this->get(\App\Filament\Resources\MemberResource::getUrl('index'))->assertOk()->assertSee(route('media.member-photo', $member), false);
+        $this->get(TransactionResource::getUrl('edit', ['record' => $trxId]))->assertOk();
+        $this->get(MemberResource::getUrl('index'))->assertOk()->assertSee(route('media.member-photo', $member), false);
     }
 
     // --- PRV-01: absensi & kebijakan privasi ---

@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use App\Support\PrivateMedia;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Member extends Model
 {
@@ -71,7 +71,7 @@ class Member extends Model
                     }
 
                     // 3. Create unique filename
-                    $filename = 'member-photos/' . Str::random(40) . '.jpg';
+                    $filename = 'member-photos/'.Str::random(40).'.jpg';
 
                     // 4. Simpan di disk privat — tidak bisa dibuka lewat /storage (SEC-10)
                     Storage::disk(PrivateMedia::DISK)->put($filename, $image);

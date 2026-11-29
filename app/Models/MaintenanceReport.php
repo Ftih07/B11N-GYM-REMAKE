@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class MaintenanceReport extends Model
 {
     protected $table = 'maintenance_reports';
+
     protected $guarded = ['id'];
 
     protected $casts = [

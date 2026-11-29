@@ -20,7 +20,7 @@ class AbsenLinks extends Command
 
         if (
             $this->option('rotate')
-            && !$this->confirm('URL lama akan mati dan QR harus dibuat ulang. Lanjutkan?')
+            && ! $this->confirm('URL lama akan mati dan QR harus dibuat ulang. Lanjutkan?')
         ) {
             return self::SUCCESS;
         }
@@ -30,13 +30,13 @@ class AbsenLinks extends Command
         foreach (AttendanceService::GYM_IDS as $id) {
             $gym = DB::table($table)->where('id', $id)->first(['id', 'name', 'absen_token']);
 
-            if (!$gym) {
+            if (! $gym) {
                 continue;
             }
 
             $token = $gym->absen_token;
 
-            if (!$token || $this->option('rotate')) {
+            if (! $token || $this->option('rotate')) {
                 $token = Str::lower(Str::random(24));
                 DB::table($table)->where('id', $id)->update(['absen_token' => $token]);
             }

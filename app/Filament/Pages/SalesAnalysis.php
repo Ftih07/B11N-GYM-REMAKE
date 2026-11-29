@@ -19,6 +19,7 @@ use App\Filament\Widgets\TopProductsChart;
 use App\Filament\Widgets\WeekdayRevenueChart;
 use App\Services\SalesAnalytics;
 use App\Traits\SuperAdminOnly;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DatePicker;
@@ -35,9 +36,13 @@ class SalesAnalysis extends BaseDashboard
     use HasFiltersForm;
 
     protected static string $routePath = 'sales-analysis';
+
     protected static ?string $navigationIcon = 'heroicon-o-chart-bar';
+
     protected static ?string $navigationLabel = 'Analisis Penjualan';
+
     protected static ?string $title = 'Analisis Penjualan';
+
     protected static ?int $navigationSort = 90;
 
     /** Halaman memuat data keuangan: batasi hanya untuk non-customer. */
@@ -46,14 +51,14 @@ class SalesAnalysis extends BaseDashboard
     protected static function presetRange(?string $preset): array
     {
         return match ($preset) {
-            'today'      => [now(), now()],
-            '7d'         => [now()->subDays(6), now()],
-            '30d'        => [now()->subDays(29), now()],
+            'today' => [now(), now()],
+            '7d' => [now()->subDays(6), now()],
+            '30d' => [now()->subDays(29), now()],
             'this_month' => [now()->startOfMonth(), now()],
             'last_month' => [now()->subMonthNoOverflow()->startOfMonth(), now()->subMonthNoOverflow()->endOfMonth()],
-            '3m'         => [now()->subMonths(2)->startOfMonth(), now()],
-            'this_year'  => [now()->startOfYear(), now()],
-            default      => [null, null],
+            '3m' => [now()->subMonths(2)->startOfMonth(), now()],
+            'this_year' => [now()->startOfYear(), now()],
+            default => [null, null],
         };
     }
 
@@ -65,13 +70,13 @@ class SalesAnalysis extends BaseDashboard
                     ->label('Periode cepat')
                     ->placeholder('Kustom (pilih tanggal)')
                     ->options([
-                        'today'      => 'Hari ini',
-                        '7d'         => '7 hari terakhir',
-                        '30d'        => '30 hari terakhir',
+                        'today' => 'Hari ini',
+                        '7d' => '7 hari terakhir',
+                        '30d' => '30 hari terakhir',
                         'this_month' => 'Bulan ini',
                         'last_month' => 'Bulan lalu',
-                        '3m'         => '3 bulan terakhir',
-                        'this_year'  => 'Tahun ini',
+                        '3m' => '3 bulan terakhir',
+                        'this_year' => 'Tahun ini',
                     ])
                     ->live()
                     ->afterStateUpdated(function (?string $state, Set $set) {
@@ -133,13 +138,13 @@ class SalesAnalysis extends BaseDashboard
     {
         $data = SalesAnalytics::make($this->filters)->report();
 
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('reports.sales-analysis', $data)
+        $pdf = Pdf::loadView('reports.sales-analysis', $data)
             ->setPaper('a4', 'portrait')
             ->output();
 
         return response()->streamDownload(
-            fn () => print($pdf),
-            'analisis-penjualan-' . now()->format('Ymd-His') . '.pdf',
+            fn () => print ($pdf),
+            'analisis-penjualan-'.now()->format('Ymd-His').'.pdf',
             ['Content-Type' => 'application/pdf']
         );
     }
@@ -206,7 +211,7 @@ class SalesAnalysis extends BaseDashboard
             $put([]);
 
             foreach ($r['heatmaps'] as $hm) {
-                $put(['HEATMAP KUNJUNGAN - ' . $hm['name'] . ' (' . $hm['total'] . ' kunjungan)']);
+                $put(['HEATMAP KUNJUNGAN - '.$hm['name'].' ('.$hm['total'].' kunjungan)']);
                 $put(array_merge([''], array_map(fn ($h) => sprintf('%02d:00', $h), $r['hours'])));
                 foreach (SalesAnalytics::DAYS_FULL as $d => $dayName) {
                     $put(array_merge([$dayName], array_map(fn ($h) => $hm['matrix'][$d][$h] ?? 0, $r['hours'])));
@@ -228,7 +233,7 @@ class SalesAnalysis extends BaseDashboard
             }
 
             fclose($o);
-        }, 'analisis-penjualan-' . now()->format('Ymd-His') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'analisis-penjualan-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function getWidgets(): array

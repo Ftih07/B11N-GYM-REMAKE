@@ -3,23 +3,24 @@
 namespace App\Exports;
 
 use App\Models\Transaction;
-use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use Maatwebsite\Excel\Concerns\WithColumnFormatting;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class TransactionExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize, WithStyles, WithColumnFormatting
+class TransactionExport implements FromQuery, ShouldAutoSize, WithColumnFormatting, WithHeadings, WithMapping, WithStyles
 {
     use Exportable;
 
     protected $month;
+
     protected $year;
+
     protected $gymkosId; // 1. Tambahkan property baru
 
     // --- CONSTRUCTOR ---
@@ -63,6 +64,7 @@ class TransactionExport implements FromQuery, WithHeadings, WithMapping, ShouldA
         // Example Output: "Mineral Water (2), Towel (1)"
         $itemsList = $trx->items->map(function ($item) {
             $productName = $item->product ? $item->product->name : 'Item Terhapus';
+
             return "$productName ($item->quantity)";
         })->join(', ');
 

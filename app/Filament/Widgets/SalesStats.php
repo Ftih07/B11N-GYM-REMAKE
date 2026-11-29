@@ -12,6 +12,7 @@ class SalesStats extends StatsOverviewWidget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected int|string|array $columnSpan = 'full';
 
     protected function getColumns(): int
@@ -26,10 +27,10 @@ class SalesStats extends StatsOverviewWidget
         $sign = $v < 0 ? '-' : '';
 
         return match (true) {
-            $abs >= 1_000_000_000 => $sign . 'Rp ' . number_format($abs / 1_000_000_000, 2, ',', '.') . ' M',
-            $abs >= 1_000_000     => $sign . 'Rp ' . number_format($abs / 1_000_000, 1, ',', '.') . ' jt',
-            $abs >= 100_000       => $sign . 'Rp ' . number_format($abs / 1_000, 0, ',', '.') . ' rb',
-            default               => $sign . 'Rp ' . number_format($abs, 0, ',', '.'),
+            $abs >= 1_000_000_000 => $sign.'Rp '.number_format($abs / 1_000_000_000, 2, ',', '.').' M',
+            $abs >= 1_000_000 => $sign.'Rp '.number_format($abs / 1_000_000, 1, ',', '.').' jt',
+            $abs >= 100_000 => $sign.'Rp '.number_format($abs / 1_000, 0, ',', '.').' rb',
+            default => $sign.'Rp '.number_format($abs, 0, ',', '.'),
         };
     }
 
@@ -47,7 +48,7 @@ class SalesStats extends StatsOverviewWidget
         }
 
         return [
-            abs($g) . '% ' . $suffix,
+            abs($g).'% '.$suffix,
             $g >= 0 ? 'heroicon-m-arrow-trending-up' : 'heroicon-m-arrow-trending-down',
             $g >= 0 ? 'success' : 'danger',
         ];
@@ -76,7 +77,7 @@ class SalesStats extends StatsOverviewWidget
                 ->description('Hanya yang dicatat di sistem')
                 ->color('warning'),
             $this->money('Laba Bersih', $net)
-                ->description($rev > 0 ? 'Margin ' . round($net / $rev * 100, 1) . '%' : '-')
+                ->description($rev > 0 ? 'Margin '.round($net / $rev * 100, 1).'%' : '-')
                 ->color($net >= 0 ? 'success' : 'danger'),
             $this->money('Pendapatan / Hari', $rev / $a->dayCount())
                 ->description('Rata-rata harian')

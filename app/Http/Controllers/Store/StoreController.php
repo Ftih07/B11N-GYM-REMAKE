@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Models\Product;
-use App\Models\CategoryProduct;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\CategoryProduct;
+use App\Models\Product;
 use App\Models\Store;
+use Illuminate\Http\Request;
 
 class StoreController extends Controller
 {
@@ -15,7 +15,7 @@ class StoreController extends Controller
     {
         // 1. Ambil Parameter
         $categoryId = $request->input('category');
-        $search = $request->input('search'); 
+        $search = $request->input('search');
 
         // 2. Fetch Categories & Store
         $categories = CategoryProduct::all();
@@ -30,7 +30,7 @@ class StoreController extends Controller
             })
             // Filter Search (TAMBAHAN BARU)
             ->when($search, function ($query) use ($search) {
-                $query->where('name', 'like', '%' . $search . '%');
+                $query->where('name', 'like', '%'.$search.'%');
             });
 
         // 4. Sorting Logic

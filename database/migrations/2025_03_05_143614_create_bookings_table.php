@@ -24,7 +24,7 @@ return new class extends Migration
             $table->enum('status', ['pending', 'paid'])->default('pending');
             $table->timestamps();
         });
-        
+
     }
 
     /**

@@ -2,8 +2,8 @@
 
 namespace App\Observers;
 
-use App\Models\Transaction;
 use App\Models\Finance;
+use App\Models\Transaction;
 
 class TransactionObserver
 {
@@ -17,11 +17,11 @@ class TransactionObserver
             Finance::updateOrCreate(
                 ['transaction_id' => $transaction->id], // Identifier
                 [
-                    'gymkos_id'   => $transaction->gymkos_id,
-                    'type'        => 'income',
-                    'amount'      => $transaction->total_amount,
-                    'description' => 'Penjualan POS #' . $transaction->code . ' via ' . ucfirst($transaction->payment_method),
-                    'date'        => $transaction->created_at->format('Y-m-d'),
+                    'gymkos_id' => $transaction->gymkos_id,
+                    'type' => 'income',
+                    'amount' => $transaction->total_amount,
+                    'description' => 'Penjualan POS #'.$transaction->code.' via '.ucfirst($transaction->payment_method),
+                    'date' => $transaction->created_at->format('Y-m-d'),
                 ]
             );
         }

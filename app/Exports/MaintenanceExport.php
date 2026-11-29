@@ -3,21 +3,23 @@
 namespace App\Exports;
 
 use App\Models\MaintenanceReport;
-use Maatwebsite\Excel\Concerns\FromQuery;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
-use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class MaintenanceExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
+class MaintenanceExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping, WithStyles
 {
     use Exportable;
 
     protected $month;
+
     protected $year;
 
     // --- CONSTRUCTOR ---
@@ -69,7 +71,7 @@ class MaintenanceExport implements FromQuery, WithHeadings, WithMapping, ShouldA
 
         // Logic: Format Fixed Date (if resolved)
         $fixedDate = $record->fixed_at
-            ? \Carbon\Carbon::parse($record->fixed_at)->format('d/m/Y H:i')
+            ? Carbon::parse($record->fixed_at)->format('d/m/Y H:i')
             : '-';
 
         return [
@@ -81,7 +83,7 @@ class MaintenanceExport implements FromQuery, WithHeadings, WithMapping, ShouldA
             $severity,                            // Severity Level
             $photoLink,                           // Clickable Photo Link
             $status,                              // Current Status
-            $fixedDate                            // Date Resolved
+            $fixedDate,                            // Date Resolved
         ];
     }
 

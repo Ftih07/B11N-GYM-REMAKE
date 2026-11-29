@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\MembershipRenewal;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Closure;
@@ -24,9 +25,7 @@ class SalesAnalytics
     /** Lama cache hasil query (detik). */
     public const CACHE_TTL = 300;
 
-    public function __construct(protected array $f = [])
-    {
-    }
+    public function __construct(protected array $f = []) {}
 
     public static function make(?array $filters): static
     {
@@ -35,7 +34,7 @@ class SalesAnalytics
 
     public static function rp(float|int $v): string
     {
-        return 'Rp ' . number_format($v, 0, ',', '.');
+        return 'Rp '.number_format($v, 0, ',', '.');
     }
 
     public static function defaultStart(): Carbon
@@ -63,7 +62,7 @@ class SalesAnalytics
 
     protected function cached(string $name, Closure $fn): mixed
     {
-        $key = 'sales-analytics:' . $name . ':' . md5(json_encode([
+        $key = 'sales-analytics:'.$name.':'.md5(json_encode([
             self::version(),
             $this->start()->toDateString(),
             $this->end()->toDateString(),
@@ -173,33 +172,33 @@ class SalesAnalytics
 
     public function revenue(bool $previous = false): float
     {
-        return $this->cached('revenue' . (int) $previous, fn () => (float) $this->finance('income', $previous)->sum('amount'));
+        return $this->cached('revenue'.(int) $previous, fn () => (float) $this->finance('income', $previous)->sum('amount'));
     }
 
     public function expense(bool $previous = false): float
     {
-        return $this->cached('expense' . (int) $previous, fn () => (float) $this->finance('expense', $previous)->sum('amount'));
+        return $this->cached('expense'.(int) $previous, fn () => (float) $this->finance('expense', $previous)->sum('amount'));
     }
 
     public function trxCount(bool $previous = false): int
     {
-        return $this->cached('trxcount' . (int) $previous, fn () => (int) $this->trx($previous)->count());
+        return $this->cached('trxcount'.(int) $previous, fn () => (int) $this->trx($previous)->count());
     }
 
     /** Rata-rata nilai per transaksi paid (AOV). */
     public function avgTransaction(bool $previous = false): float
     {
-        return $this->cached('aov' . (int) $previous, fn () => (float) $this->trx($previous)->avg('total_amount'));
+        return $this->cached('aov'.(int) $previous, fn () => (float) $this->trx($previous)->avg('total_amount'));
     }
 
     public function newMembers(bool $previous = false): int
     {
-        return $this->cached('newmembers' . (int) $previous, fn () => (int) $this->newMembersQuery($previous)->count());
+        return $this->cached('newmembers'.(int) $previous, fn () => (int) $this->newMembersQuery($previous)->count());
     }
 
     public function expiringSoon(int $days = 30): int
     {
-        return $this->cached('expiring' . $days, fn () => (int) DB::table('members')
+        return $this->cached('expiring'.$days, fn () => (int) DB::table('members')
             ->whereIn('gymkos_id', $this->branchIds())
             ->where('status', 'active')
             ->whereBetween('membership_end_date', [now()->toDateString(), now()->addDays($days)->toDateString()])
@@ -292,7 +291,7 @@ class SalesAnalytics
 
     public function topProducts(int $limit = 8): Collection
     {
-        return $this->cached('top-products-' . $limit, function () use ($limit) {
+        return $this->cached('top-products-'.$limit, function () use ($limit) {
             [$s, $e] = $this->range();
 
             return DB::table('transaction_items as ti')
@@ -379,7 +378,7 @@ class SalesAnalytics
     /** matrix[0=Senin..6=Minggu][jam] = jumlah transaksi */
     public function heatmap(int $gymkosId): array
     {
-        return $this->cached('heatmap-' . $gymkosId, function () use ($gymkosId) {
+        return $this->cached('heatmap-'.$gymkosId, function () use ($gymkosId) {
             [$s, $e] = $this->range();
 
             $rows = DB::table('transactions')
@@ -417,13 +416,13 @@ class SalesAnalytics
 
     public function visits(bool $previous = false): int
     {
-        return $this->cached('visits' . (int) $previous, fn () => (int) $this->attendanceQuery($previous)->count());
+        return $this->cached('visits'.(int) $previous, fn () => (int) $this->attendanceQuery($previous)->count());
     }
 
     /** Jumlah member berbeda yang hadir. */
     public function uniqueVisitors(bool $previous = false): int
     {
-        return $this->cached('visitors' . (int) $previous, fn () => (int) $this->attendanceQuery($previous)
+        return $this->cached('visitors'.(int) $previous, fn () => (int) $this->attendanceQuery($previous)
             ->whereNotNull('member_id')->distinct()->count('member_id'));
     }
 
@@ -439,7 +438,7 @@ class SalesAnalytics
     /** Jumlah pembayaran perpanjangan tercatat (riwayat dimulai sejak fitur pelacakan dipakai). */
     public function renewals(bool $previous = false): int
     {
-        return $this->cached('renewals' . (int) $previous, fn () => (int) $this->renewalQuery($previous)->count());
+        return $this->cached('renewals'.(int) $previous, fn () => (int) $this->renewalQuery($previous)->count());
     }
 
     public function monthlyVisitsByBranch(): array
@@ -484,7 +483,7 @@ class SalesAnalytics
     public function renewalMethods(): array
     {
         return $this->cached('renewal-methods', function () {
-            $labels = \App\Models\MembershipRenewal::PAYMENT_METHODS;
+            $labels = MembershipRenewal::PAYMENT_METHODS;
 
             return $this->renewalQuery()
                 ->selectRaw('payment_method, COUNT(*) as total')
@@ -499,7 +498,7 @@ class SalesAnalytics
     /** Heatmap kunjungan: hari (0=Senin) x jam. */
     public function attendanceHeatmap(int $gymkosId): array
     {
-        return $this->cached('att-heatmap-' . $gymkosId, function () use ($gymkosId) {
+        return $this->cached('att-heatmap-'.$gymkosId, function () use ($gymkosId) {
             [$s, $e] = $this->range();
 
             $rows = DB::table('attendances')
@@ -536,12 +535,12 @@ class SalesAnalytics
             }
 
             $g = self::pct($v, $pv);
-            $out[] = 'Total kunjungan ' . number_format($v, 0, ',', '.') . ($g === null ? '.' : ' (' . ($g >= 0 ? 'naik ' : 'turun ') . abs($g) . '% dari periode sebelumnya).');
-            $out[] = 'Rata-rata ' . number_format($v / $this->dayCount(), 2, ',', '.') . ' kunjungan per hari, dari ' . number_format($this->uniqueVisitors(), 0, ',', '.') . ' member berbeda.';
+            $out[] = 'Total kunjungan '.number_format($v, 0, ',', '.').($g === null ? '.' : ' ('.($g >= 0 ? 'naik ' : 'turun ').abs($g).'% dari periode sebelumnya).');
+            $out[] = 'Rata-rata '.number_format($v / $this->dayCount(), 2, ',', '.').' kunjungan per hari, dari '.number_format($this->uniqueVisitors(), 0, ',', '.').' member berbeda.';
 
             $guests = (int) $this->attendanceQuery()->whereNull('member_id')->count();
             if ($guests > 0) {
-                $out[] = 'Kunjungan tamu/non-member: ' . number_format($guests, 0, ',', '.') . ' (' . round($guests / $v * 100) . '% dari total).';
+                $out[] = 'Kunjungan tamu/non-member: '.number_format($guests, 0, ',', '.').' ('.round($guests / $v * 100).'% dari total).';
             }
 
             $day = $this->attendanceQuery()
@@ -551,13 +550,13 @@ class SalesAnalytics
                 ->selectRaw('HOUR(check_in_time) as h, COUNT(*) as c')
                 ->groupBy('h')->orderByDesc('c')->first();
             if ($day && $hour) {
-                $out[] = 'Hari paling ramai: ' . self::DAYS_FULL[($day->d + 5) % 7] . ' (' . $day->c . ' kunjungan). Jam paling ramai: sekitar pukul ' . sprintf('%02d:00', $hour->h) . '.';
+                $out[] = 'Hari paling ramai: '.self::DAYS_FULL[($day->d + 5) % 7].' ('.$day->c.' kunjungan). Jam paling ramai: sekitar pukul '.sprintf('%02d:00', $hour->h).'.';
             }
 
             $byBranch = $this->attendanceQuery()->selectRaw('gymkos_id, COUNT(*) as c')
                 ->groupBy('gymkos_id')->orderByDesc('c')->get();
             if ($byBranch->count() > 1) {
-                $out[] = ($names[$byBranch->first()->gymkos_id] ?? 'Cabang') . ' paling ramai dikunjungi (' . $byBranch->first()->c . ' kunjungan).';
+                $out[] = ($names[$byBranch->first()->gymkos_id] ?? 'Cabang').' paling ramai dikunjungi ('.$byBranch->first()->c.' kunjungan).';
             }
 
             // Data absensi baru dipakai sebentar -> bandingkan hanya bila data sudah mencakup >= 30 hari,
@@ -576,19 +575,19 @@ class SalesAnalytics
                     })
                     ->count();
                 if ($silent > 0) {
-                    $out[] = "{$silent} member aktif tidak pernah check-in sejak " . $from->locale('id')->translatedFormat('d M Y') . '. Mereka berpotensi tidak memperpanjang.';
+                    $out[] = "{$silent} member aktif tidak pernah check-in sejak ".$from->locale('id')->translatedFormat('d M Y').'. Mereka berpotensi tidak memperpanjang.';
                 }
             }
 
             $new = $this->newMembers();
             $ren = $this->renewals();
             $gr = self::pct($ren, $this->renewals(true));
-            $out[] = "Periode ini ada {$new} member baru dan {$ren} perpanjangan tercatat" . ($gr === null ? '.' : ' (perpanjangan ' . ($gr >= 0 ? 'naik ' : 'turun ') . abs($gr) . '% dari periode sebelumnya).');
+            $out[] = "Periode ini ada {$new} member baru dan {$ren} perpanjangan tercatat".($gr === null ? '.' : ' (perpanjangan '.($gr >= 0 ? 'naik ' : 'turun ').abs($gr).'% dari periode sebelumnya).');
 
             $methods = $this->renewalMethods();
             if ($methods) {
                 $top = array_key_first($methods);
-                $out[] = 'Metode bayar perpanjangan terbanyak: ' . $top . ' (' . round(reset($methods) / max(1, array_sum($methods)) * 100) . '%).';
+                $out[] = 'Metode bayar perpanjangan terbanyak: '.$top.' ('.round(reset($methods) / max(1, array_sum($methods)) * 100).'%).';
             }
 
             return $out;
@@ -611,20 +610,20 @@ class SalesAnalytics
 
         $g = self::pct($rev, $prev);
         $out[] = $g === null
-            ? 'Total pendapatan periode ini ' . self::rp($rev) . '.'
-            : 'Pendapatan ' . self::rp($rev) . ' ' . ($g >= 0 ? 'naik ' : 'turun ') . abs($g) . '% dibanding periode sebelumnya (' . self::rp($prev) . ').';
+            ? 'Total pendapatan periode ini '.self::rp($rev).'.'
+            : 'Pendapatan '.self::rp($rev).' '.($g >= 0 ? 'naik ' : 'turun ').abs($g).'% dibanding periode sebelumnya ('.self::rp($prev).').';
 
         $byBranch = $this->finance('income')
             ->selectRaw('gymkos_id, SUM(amount) as t')
             ->groupBy('gymkos_id')->orderByDesc('t')->get();
         if ($byBranch->count() > 1 && $rev > 0) {
             $top = $byBranch->first();
-            $out[] = ($names[$top->gymkos_id] ?? 'Cabang') . ' menyumbang pendapatan terbesar, ' . round($top->t / $rev * 100) . '% dari total.';
+            $out[] = ($names[$top->gymkos_id] ?? 'Cabang').' menyumbang pendapatan terbesar, '.round($top->t / $rev * 100).'% dari total.';
         }
 
         $aov = $this->avgTransaction();
         if ($aov > 0) {
-            $out[] = 'Rata-rata nilai per transaksi ' . self::rp($aov) . ' dan rata-rata pendapatan harian ' . self::rp($rev / $this->dayCount()) . '.';
+            $out[] = 'Rata-rata nilai per transaksi '.self::rp($aov).' dan rata-rata pendapatan harian '.self::rp($rev / $this->dayCount()).'.';
         }
 
         // Komposisi membership vs produk
@@ -639,19 +638,19 @@ class SalesAnalytics
             }
         }
         if ($all > 0) {
-            $out[] = 'Membership menyumbang ' . round($member / $all * 100) . '% dari nilai item terjual, sisanya ' . round(100 - $member / $all * 100) . '% dari produk eceran.';
+            $out[] = 'Membership menyumbang '.round($member / $all * 100).'% dari nilai item terjual, sisanya '.round(100 - $member / $all * 100).'% dari produk eceran.';
         }
 
         $prod = $this->topProducts(1)->first();
         if ($prod) {
-            $out[] = "Produk/layanan dengan pendapatan tertinggi: {$prod->product_name} (" . self::rp($prod->total) . ", {$prod->qty} terjual).";
+            $out[] = "Produk/layanan dengan pendapatan tertinggi: {$prod->product_name} (".self::rp($prod->total).", {$prod->qty} terjual).";
         }
 
         $pm = $this->paymentMethods();
         $pmTotal = $pm->sum('total');
         if ($pm->isNotEmpty() && $pmTotal > 0) {
             $first = $pm->first();
-            $out[] = 'Metode pembayaran dominan: ' . strtoupper($first->payment_method) . ' (' . round($first->total / $pmTotal * 100) . '% dari nilai transaksi).';
+            $out[] = 'Metode pembayaran dominan: '.strtoupper($first->payment_method).' ('.round($first->total / $pmTotal * 100).'% dari nilai transaksi).';
         }
 
         // Hari terbaik & weekend vs weekday
@@ -663,13 +662,13 @@ class SalesAnalytics
         }
         if (array_sum($sum) > 0) {
             $best = array_keys($sum, max($sum))[0];
-            $out[] = 'Hari dengan rata-rata pendapatan tertinggi: ' . self::DAYS_FULL[$best] . ' (' . self::rp($sum[$best]) . ' per hari).';
+            $out[] = 'Hari dengan rata-rata pendapatan tertinggi: '.self::DAYS_FULL[$best].' ('.self::rp($sum[$best]).' per hari).';
 
             $weekday = array_sum(array_slice($sum, 0, 5)) / 5;
             $weekend = ($sum[5] + $sum[6]) / 2;
             if ($weekday > 0) {
                 $d = round(($weekend - $weekday) / $weekday * 100);
-                $out[] = 'Akhir pekan rata-rata ' . abs($d) . '% ' . ($d >= 0 ? 'lebih tinggi' : 'lebih rendah') . ' dibanding hari kerja.';
+                $out[] = 'Akhir pekan rata-rata '.abs($d).'% '.($d >= 0 ? 'lebih tinggi' : 'lebih rendah').' dibanding hari kerja.';
             }
         }
 
@@ -677,17 +676,17 @@ class SalesAnalytics
             ->selectRaw('DAYOFWEEK(created_at) as d, HOUR(created_at) as h, COUNT(*) as c')
             ->groupBy('d', 'h')->orderByDesc('c')->first();
         if ($peak) {
-            $out[] = 'Jam paling ramai transaksi: ' . self::DAYS_FULL[($peak->d + 5) % 7] . ' sekitar pukul ' . sprintf('%02d:00', $peak->h) . " ({$peak->c} transaksi).";
+            $out[] = 'Jam paling ramai transaksi: '.self::DAYS_FULL[($peak->d + 5) % 7].' sekitar pukul '.sprintf('%02d:00', $peak->h)." ({$peak->c} transaksi).";
         }
 
         $new = $this->newMembers();
         $gm = self::pct($new, $this->newMembers(true));
-        $out[] = "Member baru periode ini: {$new}" . ($gm === null ? '.' : ' (' . ($gm >= 0 ? 'naik ' : 'turun ') . abs($gm) . '% dari periode sebelumnya).');
+        $out[] = "Member baru periode ini: {$new}".($gm === null ? '.' : ' ('.($gm >= 0 ? 'naik ' : 'turun ').abs($gm).'% dari periode sebelumnya).');
 
         $newBy = $this->newMembersQuery()->selectRaw('gymkos_id, COUNT(*) as c')
             ->groupBy('gymkos_id')->orderByDesc('c')->get();
         if ($newBy->count() > 1 && $new > 0) {
-            $out[] = ($names[$newBy->first()->gymkos_id] ?? 'Cabang') . ' paling banyak menarik member baru (' . $newBy->first()->c . ' orang).';
+            $out[] = ($names[$newBy->first()->gymkos_id] ?? 'Cabang').' paling banyak menarik member baru ('.$newBy->first()->c.' orang).';
         }
 
         $exp = $this->expiringSoon();
@@ -702,7 +701,7 @@ class SalesAnalytics
 
         if ($rev > 0) {
             $net = $rev - $this->expense();
-            $out[] = 'Laba bersih ' . self::rp($net) . ' (margin ' . round($net / $rev * 100, 1) . '%, dihitung dari pengeluaran yang tercatat).';
+            $out[] = 'Laba bersih '.self::rp($net).' (margin '.round($net / $rev * 100, 1).'%, dihitung dari pengeluaran yang tercatat).';
         }
 
         return $out;
@@ -759,7 +758,7 @@ class SalesAnalytics
         $visits = $this->visits();
 
         return [
-            'periode' => $this->start()->locale('id')->translatedFormat('d M Y') . ' - ' . $this->end()->locale('id')->translatedFormat('d M Y'),
+            'periode' => $this->start()->locale('id')->translatedFormat('d M Y').' - '.$this->end()->locale('id')->translatedFormat('d M Y'),
             'cabang' => $branches->values()->implode(', '),
             'dibuat' => now()->locale('id')->translatedFormat('d M Y H:i'),
             'kpi' => [

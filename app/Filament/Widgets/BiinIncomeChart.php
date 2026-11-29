@@ -3,13 +3,14 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Finance;
+use Carbon\Carbon;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Database\Eloquent\Builder;
-use Carbon\Carbon;
 
 class BiinIncomeChart extends ChartWidget
 {
     protected static ?string $heading = 'Grafik Pendapatan B11N Gym';
+
     protected static ?int $sort = 2;
 
     protected function getFilters(): ?array
@@ -33,7 +34,7 @@ class BiinIncomeChart extends ChartWidget
             for ($i = 29; $i >= 0; $i--) {
                 $date = now()->subDays($i)->format('Y-m-d');
                 $dataPoints[$date] = 0;
-                $labels[] = \Carbon\Carbon::parse($date)->format('d M');
+                $labels[] = Carbon::parse($date)->format('d M');
             }
         } elseif ($activeFilter === 'year') {
             for ($i = 4; $i >= 0; $i--) {
@@ -45,7 +46,7 @@ class BiinIncomeChart extends ChartWidget
             for ($i = 1; $i <= 12; $i++) {
                 $month = now()->startOfYear()->addMonths($i - 1)->format('Y-m'); // tidak bergeser di tgl 29–31
                 $dataPoints[$month] = 0;
-                $labels[] = \Carbon\Carbon::createFromFormat('!Y-m', $month)->format('M');
+                $labels[] = Carbon::createFromFormat('!Y-m', $month)->format('M');
             }
         }
 

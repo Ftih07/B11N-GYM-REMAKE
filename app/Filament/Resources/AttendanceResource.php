@@ -2,37 +2,42 @@
 
 namespace App\Filament\Resources;
 
+use App\Exports\AttendanceExport;
 use App\Filament\Resources\AttendanceResource\Pages;
 use App\Models\Attendance;
 use App\Models\Gymkos;
-use Filament\Resources\Resource;
-use Filament\Tables\Table;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Enums\FiltersLayout;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\Filter;
-use Filament\Tables\Filters\Indicator;
+use Carbon\Carbon;
 use Filament\Forms\Components\DatePicker;
-use Illuminate\Database\Eloquent\Builder;
-use App\Exports\AttendanceExport;
-use Maatwebsite\Excel\Facades\Excel;
 use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
 use Filament\Tables\Actions\Action;
 use Filament\Tables\Actions\BulkAction;
 use Filament\Tables\Actions\BulkActionGroup;
-use Filament\Notifications\Notification;
-use Carbon\Carbon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\Indicator;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AttendanceResource extends Resource
 {
     // --- RESOURCE CONFIG ---
     protected static ?string $model = Attendance::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
+
     protected static ?string $navigationLabel = 'Rekap Absensi'; // Menu Label
+
     protected static ?string $pluralModelLabel = 'Data Absensi'; // Page Title
+
     protected static ?string $navigationGroup = 'Laporan'; // Grouping
+
     protected static ?int $navigationSort = 1;
 
     // --- DISABLE CREATE BUTTON ---
@@ -75,7 +80,7 @@ class AttendanceResource extends Resource
                 TextColumn::make('check_in_time')
                     ->label('Waktu Masuk')
                     ->dateTime('d M Y, H:i')
-                    ->description(fn(Attendance $record) => $record->check_in_time?->diffForHumans())
+                    ->description(fn (Attendance $record) => $record->check_in_time?->diffForHumans())
                     ->sortable(),
 
                 // 2. NAME COLUMN (Hybrid Logic)
@@ -87,12 +92,12 @@ class AttendanceResource extends Resource
                     })
                     // Untuk absen mandiri, panggilan yang diketik ikut tampil supaya mudah dicocokkan
                     ->description(function (Attendance $record): string {
-                        if (!$record->member_id) {
+                        if (! $record->member_id) {
                             return 'Non-Member';
                         }
 
                         return $record->nickname
-                            ? 'Member • panggilan: ' . $record->nickname
+                            ? 'Member • panggilan: '.$record->nickname
                             : 'Member Tetap';
                     })
                     ->sortable()
@@ -121,7 +126,7 @@ class AttendanceResource extends Resource
                 TextColumn::make('gymkos.name')
                     ->label('Lokasi Absen')
                     ->badge()
-                    ->color(fn(Attendance $record): string => match ((int) $record->gymkos_id) {
+                    ->color(fn (Attendance $record): string => match ((int) $record->gymkos_id) {
                         1 => 'warning',
                         2 => 'info',
                         default => 'gray',
@@ -132,8 +137,8 @@ class AttendanceResource extends Resource
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn(?string $state): string => Attendance::STATUS_LABELS[$state] ?? (string) $state)
-                    ->color(fn(?string $state): string => match ($state) {
+                    ->formatStateUsing(fn (?string $state): string => Attendance::STATUS_LABELS[$state] ?? (string) $state)
+                    ->color(fn (?string $state): string => match ($state) {
                         Attendance::STATUS_PENDING => 'warning',
                         default => 'success',
                     })
@@ -149,13 +154,13 @@ class AttendanceResource extends Resource
                 TextColumn::make('visit_type')
                     ->label('Tipe')
                     ->badge()
-                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
                         'membership' => 'Membership',
                         'daily' => 'Harian',
                         'weekly' => 'Mingguan',
                         default => $state,
                     })
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'membership' => 'success',
                         'daily' => 'info',
                         'weekly' => 'warning',
@@ -169,20 +174,20 @@ class AttendanceResource extends Resource
                     ->badge()
                     ->color('gray')
                     ->placeholder('—')
-                    ->formatStateUsing(fn(?string $state): ?string => Attendance::PAYMENT_METHODS[$state] ?? $state)
+                    ->formatStateUsing(fn (?string $state): ?string => Attendance::PAYMENT_METHODS[$state] ?? $state)
                     ->toggleable(),
 
                 // 8. ATTENDANCE METHOD
                 TextColumn::make('method')
                     ->label('Metode')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'face_scan' => 'success',
                         'self_scan' => 'info',
                         'manual_visitor' => 'warning',
                         default => 'gray',
                     })
-                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
                         'face_scan' => 'Scan Wajah',
                         'self_scan' => 'Scan QR (Mandiri)',
                         'manual' => 'Input Manual',
@@ -206,7 +211,7 @@ class AttendanceResource extends Resource
                     ->label('Verifikasi')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
-                    ->visible(fn(Attendance $record): bool => $record->status === Attendance::STATUS_PENDING)
+                    ->visible(fn (Attendance $record): bool => $record->status === Attendance::STATUS_PENDING)
                     ->action(function (Attendance $record): void {
                         $record->update(['status' => Attendance::STATUS_VERIFIED]);
 
@@ -221,7 +226,7 @@ class AttendanceResource extends Resource
                     ->modalHeading('Tolak dan hapus absensi ini?')
                     ->modalDescription('Absensi akan dihapus permanen dan tidak dihitung sebagai kunjungan.')
                     ->modalSubmitActionLabel('Ya, hapus')
-                    ->visible(fn(Attendance $record): bool => $record->status === Attendance::STATUS_PENDING)
+                    ->visible(fn (Attendance $record): bool => $record->status === Attendance::STATUS_PENDING)
                     ->action(function (Attendance $record): void {
                         $record->delete();
 
@@ -294,6 +299,7 @@ class AttendanceResource extends Resource
                             ->label('Tahun')
                             ->options(function () {
                                 $years = range(Carbon::now()->year - 5, Carbon::now()->year + 1);
+
                                 return array_combine($years, $years);
                             })
                             ->default(now()->year)
@@ -303,7 +309,7 @@ class AttendanceResource extends Resource
                         // Trigger Download
                         return Excel::download(
                             new AttendanceExport($data['month'], $data['year']),
-                            'Laporan-Absensi-' . $data['month'] . '-' . $data['year'] . '.xlsx'
+                            'Laporan-Absensi-'.$data['month'].'-'.$data['year'].'.xlsx'
                         );
                     }),
             ])
@@ -320,7 +326,7 @@ class AttendanceResource extends Resource
                 Filter::make('today')
                     ->label('Hari ini')
                     ->toggle()
-                    ->query(fn(Builder $query): Builder => $query->where('check_in_time', '>=', today())->where('check_in_time', '<', today()->addDay())),
+                    ->query(fn (Builder $query): Builder => $query->where('check_in_time', '>=', today())->where('check_in_time', '<', today()->addDay())),
 
                 // Filter 2: Rentang tanggal
                 Filter::make('check_in_time')
@@ -330,18 +336,18 @@ class AttendanceResource extends Resource
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query
-                            ->when($data['created_from'] ?? null, fn(Builder $query, $date) => $query->where('check_in_time', '>=', Carbon::parse($date)->startOfDay()))
-                            ->when($data['created_until'] ?? null, fn(Builder $query, $date) => $query->where('check_in_time', '<', Carbon::parse($date)->addDay()->startOfDay()));
+                            ->when($data['created_from'] ?? null, fn (Builder $query, $date) => $query->where('check_in_time', '>=', Carbon::parse($date)->startOfDay()))
+                            ->when($data['created_until'] ?? null, fn (Builder $query, $date) => $query->where('check_in_time', '<', Carbon::parse($date)->addDay()->startOfDay()));
                     })
                     ->indicateUsing(function (array $data): array {
                         $indicators = [];
 
                         if ($data['created_from'] ?? null) {
-                            $indicators[] = Indicator::make('Dari ' . Carbon::parse($data['created_from'])->format('d M Y'))
+                            $indicators[] = Indicator::make('Dari '.Carbon::parse($data['created_from'])->format('d M Y'))
                                 ->removeField('created_from');
                         }
                         if ($data['created_until'] ?? null) {
-                            $indicators[] = Indicator::make('Sampai ' . Carbon::parse($data['created_until'])->format('d M Y'))
+                            $indicators[] = Indicator::make('Sampai '.Carbon::parse($data['created_until'])->format('d M Y'))
                                 ->removeField('created_until');
                         }
 
@@ -375,15 +381,15 @@ class AttendanceResource extends Resource
                 // Filter 5: Cabang asal member
                 SelectFilter::make('home_gym')
                     ->label('Cabang Asal Member')
-                    ->options(fn(): array => Gymkos::query()
-                        ->whereIn('id', fn($sub) => $sub->select('gymkos_id')->from('members'))
+                    ->options(fn (): array => Gymkos::query()
+                        ->whereIn('id', fn ($sub) => $sub->select('gymkos_id')->from('members'))
                         ->orderBy('id')
                         ->pluck('name', 'id')
                         ->all())
                     ->query(function (Builder $query, array $data): Builder {
                         return $query->when(
                             $data['value'] ?? null,
-                            fn(Builder $query, $gymId) => $query->whereHas('member', fn(Builder $m) => $m->where('gymkos_id', $gymId))
+                            fn (Builder $query, $gymId) => $query->whereHas('member', fn (Builder $m) => $m->where('gymkos_id', $gymId))
                         );
                     }),
 
@@ -391,9 +397,9 @@ class AttendanceResource extends Resource
                 Filter::make('cross_branch')
                     ->label('Kunjungan lintas cabang')
                     ->toggle()
-                    ->query(fn(Builder $query): Builder => $query->whereHas(
+                    ->query(fn (Builder $query): Builder => $query->whereHas(
                         'member',
-                        fn(Builder $m) => $m->whereColumn('members.gymkos_id', '!=', 'attendances.gymkos_id')
+                        fn (Builder $m) => $m->whereColumn('members.gymkos_id', '!=', 'attendances.gymkos_id')
                     )),
             ], layout: FiltersLayout::AboveContent)
             ->filtersFormColumns(3);
@@ -430,7 +436,7 @@ class AttendanceResource extends Resource
                 'weekly' => 'Mingguan',
                 default => $record->visit_type,
             },
-            'Waktu Masuk' => $record->check_in_time ? \Carbon\Carbon::parse($record->check_in_time)->format('d M Y, H:i') : '-',
+            'Waktu Masuk' => $record->check_in_time ? Carbon::parse($record->check_in_time)->format('d M Y, H:i') : '-',
         ];
     }
 

@@ -24,11 +24,17 @@ use Livewire\Component;
 class SelfCheckin extends Component
 {
     private const COOKIE_MEMBER = 'selfcheckin_member';   // pengingat: panggilan + Member ID
+
     private const COOKIE_VISITOR = 'selfcheckin_visitor'; // pengingat: nama + paket tamu
+
     private const COOKIE_COUNT = 'selfcheckin_count';     // hitungan absen tamu per HP per hari
+
     private const COOKIE_MINUTES = 60 * 24 * 365;
+
     private const MAX_VISITORS_PER_DEVICE = 5;
+
     private const MAX_REQUESTS_PER_MINUTE = 40;
+
     private const MAX_FAILURES_PER_MINUTE = 15;
 
     #[Locked]
@@ -42,16 +48,21 @@ class SelfCheckin extends Component
 
     // Form member
     public string $nickname = '';
+
     public string $memberCode = '';
 
     // Form tamu
     public string $visitorName = '';
+
     public string $visitType = 'daily';
+
     public string $paymentMethod = '';
 
     // Hasil
     public string $resultType = ''; // success | warning | error
+
     public string $resultTitle = '';
+
     public string $resultText = '';
 
     #[Locked]
@@ -137,7 +148,7 @@ class SelfCheckin extends Component
         $service = app(AttendanceService::class);
         $member = $service->findMemberByCode($this->memberCode);
 
-        if (!$member) {
+        if (! $member) {
             RateLimiter::hit($this->ipKey('fail'), 60);
             $this->addError('memberCode', 'Member ID tidak ditemukan. Cek lagi (contoh: B-00123) atau tanya kasir.');
 
@@ -255,7 +266,7 @@ class SelfCheckin extends Component
 
     private function ipKey(string $scope): string
     {
-        return 'selfcheckin:' . $scope . ':' . request()->ip();
+        return 'selfcheckin:'.$scope.':'.request()->ip();
     }
 
     // True kalau IP ini terlalu sering mengirim (dan menampilkan pesannya).
@@ -267,7 +278,7 @@ class SelfCheckin extends Component
             if (RateLimiter::tooManyAttempts($key, $max)) {
                 $this->addError(
                     'form',
-                    'Terlalu banyak percobaan. Coba lagi dalam ' . RateLimiter::availableIn($key) . ' detik, atau tanya kasir.'
+                    'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($key).' detik, atau tanya kasir.'
                 );
 
                 return true;
@@ -288,7 +299,7 @@ class SelfCheckin extends Component
             'theme' => $theme,
         ])->layout('layouts.absen-layout', [
             'theme' => $theme,
-            'title' => 'Absen Mandiri - ' . $this->gymName,
+            'title' => 'Absen Mandiri - '.$this->gymName,
         ]);
     }
 

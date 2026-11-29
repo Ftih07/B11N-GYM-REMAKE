@@ -10,6 +10,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class TestimoniResource extends Resource
 {
@@ -137,7 +138,7 @@ class TestimoniResource extends Resource
                         Forms\Components\DatePicker::make('created_from')->label('Dari Tanggal'),
                         Forms\Components\DatePicker::make('created_until')->label('Sampai Tanggal'),
                     ])
-                    ->query(function (\Illuminate\Database\Eloquent\Builder $query, array $data): \Illuminate\Database\Eloquent\Builder {
+                    ->query(function (Builder $query, array $data): Builder {
                         return $query
                             ->when($data['created_from'], fn ($q, $date) => $q->whereDate('created_at', '>=', $date))
                             ->when($data['created_until'], fn ($q, $date) => $q->whereDate('created_at', '<=', $date));

@@ -6,6 +6,7 @@ use App\Models\Equipment;
 use App\Models\Gymkos;
 use App\Models\MaintenanceReport;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class MaintenanceReportController extends Controller
 {
@@ -14,6 +15,7 @@ class MaintenanceReportController extends Controller
     {
         // Send Gym list so user can select location first
         $gyms = Gymkos::all();
+
         return view('maintenance.create', compact('gyms'));
     }
 
@@ -31,15 +33,15 @@ class MaintenanceReportController extends Controller
                 // Determine Image URL
                 $firstPhoto = $item->gallery->first();
                 $imageUrl = $firstPhoto
-                    ? asset('storage/' . $firstPhoto->file_path)
+                    ? asset('storage/'.$firstPhoto->file_path)
                     : 'https://placehold.co/400x300?text=No+Image';
 
                 return [
                     'id' => $item->id,
                     'name' => $item->name,
                     'category' => $item->category,
-                    'description' => \Illuminate\Support\Str::limit($item->description, 50),
-                    'image_url' => $imageUrl
+                    'description' => Str::limit($item->description, 50),
+                    'image_url' => $imageUrl,
                 ];
             });
 

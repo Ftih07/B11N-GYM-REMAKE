@@ -21,7 +21,7 @@ return new class extends Migration
 
             $table->string('serving_option'); // Nama penyajian (contoh: 1kg, 1 scoop, 1 sajian dll.)
             $table->string('flavour')->nullable(); // rasa contoh, coklat, vanilla, campuran
-            
+
             $table->foreignId('gymkos_id')
                 ->constrained('gymkos')
                 ->onDelete('cascade');

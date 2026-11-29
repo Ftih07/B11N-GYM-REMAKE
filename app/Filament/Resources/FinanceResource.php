@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Exports\FinanceExport;
 use App\Filament\Resources\FinanceResource\Pages;
 use App\Models\Finance;
+use App\Models\Gymkos;
 use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Components\Select;
@@ -40,7 +41,7 @@ class FinanceResource extends Resource
                 Forms\Components\Section::make('Input Keuangan')
                     ->schema([
                         // Pilihan Tipe: Pemasukan vs Pengeluaran
-                        Forms\Components\Select::make('type')
+                        Select::make('type')
                             ->label('Jenis Transaksi')
                             ->options([
                                 'income' => 'Pemasukan',
@@ -50,7 +51,7 @@ class FinanceResource extends Resource
                             ->default('expense'), // Bawaan ke pengeluaran
 
                         // Relasi: Menghubungkan catatan keuangan ke Cabang Gym tertentu
-                        Forms\Components\Select::make('gymkos_id')
+                        Select::make('gymkos_id')
                             ->relationship('gymkos', 'name', fn (Builder $query) => $query->whereIn('id', [1, 2]))
                             ->required()
                             ->label('Cabang Gym / Kos'),
@@ -129,7 +130,7 @@ class FinanceResource extends Resource
                         // Filter Cabang (Gymkos)
                         Select::make('gymkos_id')
                             ->label('Cabang (Gym/Kos)')
-                            ->options(\App\Models\Gymkos::all()->pluck('name', 'id'))
+                            ->options(Gymkos::all()->pluck('name', 'id'))
                             ->placeholder('Semua Cabang') // Memungkinkan opsi All (null)
                             ->default(null),
 
@@ -156,7 +157,7 @@ class FinanceResource extends Resource
                         Select::make('year')
                             ->label('Tahun')
                             ->options(function () {
-                                $years = range(\Carbon\Carbon::now()->year - 5, \Carbon\Carbon::now()->year + 1);
+                                $years = range(Carbon::now()->year - 5, Carbon::now()->year + 1);
 
                                 return array_combine($years, $years);
                             })
@@ -170,7 +171,7 @@ class FinanceResource extends Resource
                         $gymkosId = $data['gymkos_id'] ?? null;
 
                         // Bikin nama file dinamis biar jelas laporannya
-                        $gymName = $gymkosId ? \App\Models\Gymkos::find($gymkosId)->name : 'Semua-Cabang';
+                        $gymName = $gymkosId ? Gymkos::find($gymkosId)->name : 'Semua-Cabang';
                         $fileName = "Laporan-Keuangan-{$gymName}-{$month}-{$year}.xlsx";
 
                         // Memicu download menggunakan class 'FinanceExport'
@@ -206,10 +207,10 @@ class FinanceResource extends Resource
                     ]),
 
                 // --- TAMBAHAN: Filter Bulan dan Tahun ---
-                Tables\Filters\Filter::make('bulan_tahun')
+                Filter::make('bulan_tahun')
                     ->label('Filter Bulan & Tahun')
                     ->form([
-                        Forms\Components\Select::make('month')
+                        Select::make('month')
                             ->label('Bulan')
                             ->options([
                                 '01' => 'Januari',
@@ -229,7 +230,7 @@ class FinanceResource extends Resource
                             ->default(now()->format('m'))
                             ->placeholder('Semua Bulan'),
 
-                        Forms\Components\Select::make('year')
+                        Select::make('year')
                             ->label('Tahun')
                             ->options(function () {
                                 $years = range(Carbon::now()->year - 5, Carbon::now()->year + 1);

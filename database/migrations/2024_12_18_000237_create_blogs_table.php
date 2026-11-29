@@ -18,8 +18,8 @@ return new class extends Migration
             $table->string('image');
             $table->enum('status', ['unpublish', 'publish']);
             $table->foreignId('gymkos_id')
-                  ->constrained('gymkos')
-                  ->onDelete('cascade');
+                ->constrained('gymkos')
+                ->onDelete('cascade');
             $table->timestamps();
         });
     }

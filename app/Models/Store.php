@@ -11,8 +11,8 @@ class Store extends Model
 
     protected $fillable = [
         'title',
-        'subheading', 
-        'location',   
+        'subheading',
+        'location',
         'description',
         'image',
     ];

@@ -12,8 +12,11 @@ class RevenueTrendChart extends ChartWidget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected static ?string $heading = 'Tren Pendapatan per Cabang vs Pengeluaran';
+
     protected static ?string $maxHeight = '300px';
+
     protected int|string|array $columnSpan = 'full';
 
     protected function getData(): array
@@ -29,7 +32,7 @@ class RevenueTrendChart extends ChartWidget
                 'label' => $name,
                 'data' => $series[$id] ?? [],
                 'borderColor' => $color,
-                'backgroundColor' => $color . '33',
+                'backgroundColor' => $color.'33',
                 'tension' => 0.3,
                 'fill' => true,
             ];

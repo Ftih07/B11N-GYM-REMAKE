@@ -11,7 +11,9 @@ class NewMemberChart extends ChartWidget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected static ?string $heading = 'Member Baru per Bulan';
+
     protected static ?string $maxHeight = '280px';
 
     protected function getData(): array

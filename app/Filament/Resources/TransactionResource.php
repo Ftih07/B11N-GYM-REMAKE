@@ -4,8 +4,10 @@ namespace App\Filament\Resources;
 
 use App\Exports\TransactionExport;
 use App\Filament\Resources\TransactionResource\Pages;
+use App\Models\Gymkos;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Support\PrivateMedia;
 use Filament\Forms;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
@@ -22,6 +24,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 
 class TransactionResource extends Resource
@@ -226,7 +229,7 @@ class TransactionResource extends Resource
                             ->label('Bukti Pembayaran')
                             ->image()
                             // Disk privat; pratinjau lewat route terlindungi (SEC-10)
-                            ->disk(\App\Support\PrivateMedia::DISK)
+                            ->disk(PrivateMedia::DISK)
                             ->visibility('private')
                             ->directory('transaction-proofs')
                             ->getUploadedFileUsing(fn (?Transaction $record, string $file): ?array => $record ? [
@@ -390,7 +393,7 @@ class TransactionResource extends Resource
                     ->form([
                         Select::make('gymkos_id')
                             ->label('Cabang (Gym/Kos)')
-                            ->options(\App\Models\Gymkos::all()->pluck('name', 'id'))
+                            ->options(Gymkos::all()->pluck('name', 'id'))
                             ->placeholder('Semua Cabang') // Kosong berarti 'All'
                             ->default(null),
 
@@ -430,7 +433,7 @@ class TransactionResource extends Resource
                         $gymkosId = $data['gymkos_id'] ?? null;
 
                         // Bikin nama file dinamis
-                        $gymName = $gymkosId ? \App\Models\Gymkos::find($gymkosId)->name : 'Semua-Cabang';
+                        $gymName = $gymkosId ? Gymkos::find($gymkosId)->name : 'Semua-Cabang';
                         $fileName = "Laporan-Transaksi-POS-{$gymName}-{$month}-{$year}.xlsx";
 
                         return Excel::download(
@@ -490,8 +493,8 @@ class TransactionResource extends Resource
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query
-                            ->when($data['created_from'], fn ($q, $date) => $q->where('created_at', '>=', \Illuminate\Support\Carbon::parse($date)->startOfDay()))
-                            ->when($data['created_until'], fn ($q, $date) => $q->where('created_at', '<', \Illuminate\Support\Carbon::parse($date)->addDay()->startOfDay()));
+                            ->when($data['created_from'], fn ($q, $date) => $q->where('created_at', '>=', Carbon::parse($date)->startOfDay()))
+                            ->when($data['created_until'], fn ($q, $date) => $q->where('created_at', '<', Carbon::parse($date)->addDay()->startOfDay()));
                     }),
             ])
             ->actions([

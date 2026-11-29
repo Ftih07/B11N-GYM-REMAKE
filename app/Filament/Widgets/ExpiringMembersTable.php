@@ -45,16 +45,16 @@ class ExpiringMembersTable extends TableWidget
     {
         $digits = preg_replace('/\D+/', '', (string) $record->phone);
         if (str_starts_with($digits, '0')) {
-            $digits = '62' . substr($digits, 1);
+            $digits = '62'.substr($digits, 1);
         } elseif (str_starts_with($digits, '8')) {
-            $digits = '62' . $digits;
+            $digits = '62'.$digits;
         }
 
         $end = Carbon::parse($record->membership_end_date)->locale('id')->translatedFormat('d F Y');
         $text = "Halo {$record->name}, masa membership kamu di {$record->gymkos_name} berakhir pada {$end}. "
-            . 'Yuk perpanjang supaya latihanmu tetap lancar 💪';
+            .'Yuk perpanjang supaya latihanmu tetap lancar 💪';
 
-        return 'https://wa.me/' . $digits . '?text=' . rawurlencode($text);
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode($text);
     }
 
     public function table(Table $table): Table
@@ -70,9 +70,9 @@ class ExpiringMembersTable extends TableWidget
                 SelectFilter::make('range')
                     ->label('Tampilkan')
                     ->options([
-                        '7'       => 'Berakhir ≤ 7 hari',
-                        '14'      => 'Berakhir ≤ 14 hari',
-                        '30'      => 'Berakhir ≤ 30 hari',
+                        '7' => 'Berakhir ≤ 7 hari',
+                        '14' => 'Berakhir ≤ 14 hari',
+                        '30' => 'Berakhir ≤ 30 hari',
                         'expired' => 'Baru expired (30 hari terakhir)',
                     ])
                     ->default('30')
@@ -109,15 +109,15 @@ class ExpiringMembersTable extends TableWidget
                     ->label('Sisa')
                     ->state(fn ($record) => (int) today()->diffInDays(Carbon::parse($record->membership_end_date)->startOfDay(), false))
                     ->formatStateUsing(fn (int $state) => match (true) {
-                        $state < 0   => 'Lewat ' . abs($state) . ' hari',
+                        $state < 0 => 'Lewat '.abs($state).' hari',
                         $state === 0 => 'Hari ini',
-                        default      => $state . ' hari',
+                        default => $state.' hari',
                     })
                     ->badge()
                     ->color(fn (int $state) => match (true) {
-                        $state < 0  => 'danger',
+                        $state < 0 => 'danger',
                         $state <= 7 => 'warning',
-                        default     => 'success',
+                        default => 'success',
                     }),
             ])
             ->actions([

@@ -3,16 +3,17 @@
 namespace App\Exports;
 
 use App\Models\Product;
-use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class ProductExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
+class ProductExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping, WithStyles
 {
     use Exportable;
 
@@ -31,7 +32,7 @@ class ProductExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoS
     public function map($product): array
     {
         // Bikin URL lengkap gambar, atau kasih teks jika kosong
-        $imageUrl = $product->image ? asset('storage/' . $product->image) : 'Tidak ada gambar';
+        $imageUrl = $product->image ? asset('storage/'.$product->image) : 'Tidak ada gambar';
 
         return [
             $product->name,
@@ -81,7 +82,7 @@ class ProductExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoS
                     'startColor' => ['argb' => 'FF10B981'], // Background Hijau (Emerald)
                 ],
                 'alignment' => [
-                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    'vertical' => Alignment::VERTICAL_CENTER,
                 ],
             ],
         ];

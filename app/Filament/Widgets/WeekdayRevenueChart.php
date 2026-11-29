@@ -12,8 +12,11 @@ class WeekdayRevenueChart extends ChartWidget
     use InteractsWithPageFilters;
 
     protected static bool $isDiscovered = false;
+
     protected static ?string $heading = 'Rata-rata Pendapatan per Hari';
+
     protected static ?string $description = 'Rata-rata per hari dalam seminggu, bukan total, jadi adil walau jumlah harinya berbeda.';
+
     protected static ?string $maxHeight = '280px';
 
     protected function getData(): array

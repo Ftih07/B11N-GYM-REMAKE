@@ -46,11 +46,11 @@ return new class extends Migration
         Schema::table('stores', function (Blueprint $table) {
             $table->dropColumn(['subheading', 'location']);
             // Kembalikan image jadi tidak boleh null (opsional, hati-hati jika data sudah ada yg null)
-            // $table->string('image')->nullable(false)->change(); 
+            // $table->string('image')->nullable(false)->change();
         });
 
         // 2. Rollback BANNERS (Buat ulang tabelnya jika di-rollback)
-        if (!Schema::hasTable('banners')) {
+        if (! Schema::hasTable('banners')) {
             Schema::create('banners', function (Blueprint $table) {
                 $table->id();
                 $table->string('image');

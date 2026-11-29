@@ -3,7 +3,16 @@
 namespace App\Http\Controllers\Gym;
 
 use App\Http\Controllers\Controller;
-use App\Models\{About, Facilities, Trainer, Blog, Banner, CategoryTraining, Equipment, Gallery, Store, TrainingProgram, Testimoni};
+use App\Models\About;
+use App\Models\Blog;
+use App\Models\CategoryTraining;
+use App\Models\Equipment;
+use App\Models\Facilities;
+use App\Models\Gallery;
+use App\Models\Store;
+use App\Models\Testimoni;
+use App\Models\Trainer;
+use App\Models\TrainingProgram;
 
 class BiinGymController extends Controller
 {
@@ -37,6 +46,7 @@ class BiinGymController extends Controller
         // 5. Testimonials (Ensure minimum rating of 1)
         $testimonis = Testimoni::where('gymkos_id', 1)->get()->map(function ($t) {
             $t->rating = max(1, $t->rating);
+
             return $t;
         });
 

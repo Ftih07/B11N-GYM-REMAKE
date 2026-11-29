@@ -17,7 +17,7 @@ class Testimoni extends Model
         'gymkos_id',
         'rating',
     ];
-    
+
     public function gymkos()
     {
         return $this->belongsTo(Gymkos::class);

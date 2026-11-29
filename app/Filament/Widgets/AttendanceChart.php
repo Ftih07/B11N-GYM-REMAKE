@@ -3,12 +3,13 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Attendance;
-use Filament\Widgets\ChartWidget;
 use Carbon\Carbon;
+use Filament\Widgets\ChartWidget;
 
 class AttendanceChart extends ChartWidget
 {
     protected static ?string $heading = 'Grafik Kunjungan Gym';
+
     protected static ?int $sort = 4;
 
     // Filter Options (Dropdown on the chart)

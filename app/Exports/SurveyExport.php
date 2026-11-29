@@ -3,20 +3,22 @@
 namespace App\Exports;
 
 use App\Models\Survey;
-use Maatwebsite\Excel\Concerns\FromQuery; // <-- Kita kembali pakai FromQuery
-use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\Exportable; // <-- Kita kembali pakai FromQuery
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class SurveyExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
+class SurveyExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping, WithStyles
 {
     use Exportable;
 
     protected $month;
+
     protected $year;
 
     public function __construct($month, $year)
@@ -52,7 +54,7 @@ class SurveyExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
 
         $statusMember = $survey->is_membership ? 'Member Gym' : 'Non-Member (Umum)';
         $duration = $survey->is_membership ? $survey->member_duration : '-';
-        $chance = $survey->is_membership ? $survey->renewal_chance . '/5' : '-';
+        $chance = $survey->is_membership ? $survey->renewal_chance.'/5' : '-';
 
         // SOLUSI UTAMA: Cek apakah created_at null atau tidak sebelum diformat
         $waktuSubmit = $survey->created_at ? $survey->created_at->format('d/m/Y H:i') : 'Tanggal Tidak Diketahui';
@@ -107,7 +109,7 @@ class SurveyExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSi
                     'startColor' => ['argb' => 'FF9C27B0'],
                 ],
                 'alignment' => [
-                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    'vertical' => Alignment::VERTICAL_CENTER,
                 ],
             ],
         ];

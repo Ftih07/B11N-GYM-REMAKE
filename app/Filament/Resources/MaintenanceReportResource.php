@@ -14,6 +14,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Actions\Action;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 
 class MaintenanceReportResource extends Resource
@@ -52,13 +53,13 @@ class MaintenanceReportResource extends Resource
                             ->label('Nama Pelapor')
                             ->readOnly(),
 
-                        Forms\Components\Select::make('gymkos_id')
+                        Select::make('gymkos_id')
                             ->relationship('gymkos', 'name')
                             ->label('Lokasi')
                             ->disabled()
                             ->dehydrated(), // IMPORTANT: Ensures value is saved even if input is disabled
 
-                        Forms\Components\Select::make('equipment_id')
+                        Select::make('equipment_id')
                             ->relationship('equipment', 'name')
                             ->label('Alat')
                             ->disabled()
@@ -89,7 +90,7 @@ class MaintenanceReportResource extends Resource
                 Forms\Components\Section::make('Tindak Lanjut (Admin)')
                     ->description('Update status perbaikan disini.')
                     ->schema([
-                        Forms\Components\Select::make('status')
+                        Select::make('status')
                             ->options([
                                 'pending' => 'Pending (Belum Dicek)',
                                 'in_progress' => 'Sedang Diperbaiki',
@@ -126,7 +127,7 @@ class MaintenanceReportResource extends Resource
                     ->label('Alat')
                     ->searchable()
                     // Limit description length in table view
-                    ->description(fn (MaintenanceReport $record): string => \Illuminate\Support\Str::limit($record->description, 30)),
+                    ->description(fn (MaintenanceReport $record): string => Str::limit($record->description, 30)),
 
                 Tables\Columns\ImageColumn::make('evidence_photo')
                     ->label('Foto')
@@ -213,7 +214,7 @@ class MaintenanceReportResource extends Resource
 
                 // --- CUSTOM ROW ACTION: MARK RESOLVED ---
                 // Quick button to resolve issue without opening Edit form
-                Tables\Actions\Action::make('mark_resolved')
+                Action::make('mark_resolved')
                     ->label('Selesai')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
