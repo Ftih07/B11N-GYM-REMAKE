@@ -30,24 +30,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <x-cdn name="tailwind" />
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        header: ['Oswald', 'sans-serif'],
-                        body: ['Poppins', 'sans-serif'],
-                    },
-                    colors: {
-                        dark: '#0a0a0a',
-                        card: '#171717',
-                        primary: '#DC2626',
-                    }
-                }
-            }
-        }
-    </script>
+    <x-tailwind page="login" />
 </head>
 
 <body class="bg-dark font-body flex flex-col min-h-screen bg-[url('/img/gym-bg-pattern.png')] bg-cover bg-center text-white">

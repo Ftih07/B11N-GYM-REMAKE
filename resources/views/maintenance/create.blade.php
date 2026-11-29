@@ -45,27 +45,6 @@
     <x-cdn name="fontawesome5" />
     <x-cdn name="remixicon3" />
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <x-cdn name="tailwind" />
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#dc030a',
-                        'primary-dark': 'rgb(135, 6, 12)',
-                        secondary: '#0a0a0a',
-                        textDark: '#0a0a0a',
-                        textLight: '#737373',
-                        extraLight: '#f5f5f5',
-                    },
-                    fontFamily: {
-                        heading: ['Oswald', 'sans-serif'],
-                        body: ['Poppins', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
     {{-- LINK SWEETALERT DIHAPUS DARI SINI --}}
 
     <style>
@@ -108,6 +87,7 @@
             background-color: #e5e5e5;
         }
     </style>
+    <x-tailwind page="maintenance" />
 </head>
 
 <body class="bg-white min-h-screen flex flex-col">

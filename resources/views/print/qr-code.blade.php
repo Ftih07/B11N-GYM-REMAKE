@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Print QR Code - {{ $qrCode->name }}</title>
-    <x-cdn name="tailwind" />
     <style>
         /* CSS khusus saat di-print agar tampilan bersih */
         @media print {
@@ -21,6 +20,7 @@
             }
         }
     </style>
+    <x-tailwind page="qr-print" />
 </head>
 <body class="bg-gray-100 p-10 flex justify-center items-center min-h-screen">
 

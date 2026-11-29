@@ -1,0 +1,21 @@
+{
+  "source": "6147fd4aff904c36fd69335883890523c5ef2a2915a5fa5da9bed70a9d4f969f",
+  "pages": {
+    "biin-gym": "6e75b144d6df",
+    "blog-index": "78a66a2f06cd",
+    "blog-show": "aefeb4aeef5b",
+    "home": "6af73748e44a",
+    "king-gym": "152d42e92c75",
+    "kost": "142c59d7fc8c",
+    "login": "8e0c2476e1fb",
+    "main": "cd7de14aee5a",
+    "maintenance": "2ed65a8f26a8",
+    "member-attendance": "5ef5093aaeeb",
+    "member-dashboard": "618e7c426895",
+    "member-profile": "a68dc974b783",
+    "product": "5b6b0b3b3698",
+    "qr-print": "0953d0ed7a15",
+    "store": "f0af7728e417",
+    "survey": "12089c54b63a"
+  }
+}

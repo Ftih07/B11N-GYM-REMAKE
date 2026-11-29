@@ -81,26 +81,6 @@
         rel="stylesheet">
 
     {{-- Tailwind CSS --}}
-    <x-cdn name="tailwind" />
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#0f1a2c',
-                        secondary: '#dc030a',
-                        textDark: '#0f172a',
-                        textLight: '#64748b',
-                        extraLight: '#f8fafc',
-                    },
-                    fontFamily: {
-                        heading: ['Oswald', 'sans-serif'],
-                        body: ['Poppins', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
 
     <style>
         /* Minimal custom styles only for floating menu animation */
@@ -235,6 +215,7 @@
             letter-spacing: 0.02em;
         }
     </style>
+    <x-tailwind page="home" />
 </head>
 
 <body class="bg-primary font-body overflow-x-hidden w-full">

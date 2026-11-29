@@ -9,24 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <x-cdn name="tailwind" />
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        header: ['Oswald', 'sans-serif'],
-                        body: ['Poppins', 'sans-serif'],
-                    },
-                    colors: {
-                        dark: '#0a0a0a',
-                        card: '#171717',
-                        primary: '#DC2626',
-                    }
-                }
-            }
-        }
-    </script>
+    <x-tailwind page="member-attendance" />
 </head>
 
 <body class="bg-dark text-gray-200 font-body min-h-screen flex flex-col">

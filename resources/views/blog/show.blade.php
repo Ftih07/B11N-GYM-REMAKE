@@ -44,29 +44,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Poppins:wght@300;400;500;600&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap" rel="stylesheet">
 
     {{-- Tailwind & Icons --}}
-    <x-cdn name="tailwind" />
     <x-cdn name="remixicon3" />
     <x-cdn name="fontawesome6" />
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Poppins', 'sans-serif'],
-                        heading: ['Oswald', 'sans-serif'],
-                        serif: ['Merriweather', 'serif'], // Font khusus bacaan panjang
-                    },
-                    colors: {
-                        'brand-red': '#dc030a',
-                        'brand-orange': '#f97316',
-                        'brand-black': '#0a0a0a',
-                        'brand-gray': '#171717',
-                    }
-                }
-            }
-        }
-    </script>
 
     {{-- Custom Styles for Typography --}}
     <style>
@@ -125,6 +104,7 @@
             color: #9ca3af;
         }
     </style>
+    <x-tailwind page="blog-show" />
 </head>
 
 <body class="bg-white text-brand-black dark:bg-brand-black dark:text-gray-200 font-sans antialiased transition-colors duration-300 pt-20">

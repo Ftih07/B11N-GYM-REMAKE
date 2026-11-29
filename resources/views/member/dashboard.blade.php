@@ -13,24 +13,7 @@
     {{-- Favicon --}}
     <link rel="icon" type="image/png" href="{{ asset('assets/Logo/empire.png') }}">
 
-    <x-cdn name="tailwind" />
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        header: ['Oswald', 'sans-serif'],
-                        body: ['Poppins', 'sans-serif'],
-                    },
-                    colors: {
-                        dark: '#0a0a0a',
-                        card: '#171717',
-                        primary: '#DC2626',
-                    }
-                }
-            }
-        }
-    </script>
+    <x-tailwind page="member-dashboard" />
 </head>
 
 <body class="bg-dark text-gray-200 font-body min-h-screen">

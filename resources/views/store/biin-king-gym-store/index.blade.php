@@ -51,26 +51,6 @@
     <x-cdn name="remixicon4" />
 
     {{-- 3. TAILWIND CSS (CDN) --}}
-    <x-cdn name="tailwind" />
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Poppins', 'sans-serif'],
-                        heading: ['Oswald', 'sans-serif'], // Font khusus judul
-                    },
-                    colors: {
-                        'brand-red': '#dc030a', // Warna B11N
-                        'brand-orange': '#f97316', // Warna K1NG (Tailwind Orange-500)
-                        'brand-black': '#0a0a0a',
-                        'brand-gray': '#171717',
-                    }
-                }
-            }
-        }
-    </script>
 
     {{-- Custom Styles untuk Menu Button (Opsional jika CSS external belum load) --}}
     <style>
@@ -87,6 +67,7 @@
             /* Firefox */
         }
     </style>
+    <x-tailwind page="store" />
 </head>
 
 <body
