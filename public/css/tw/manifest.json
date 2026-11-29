@@ -1,6 +1,7 @@
 {
-  "source": "6147fd4aff904c36fd69335883890523c5ef2a2915a5fa5da9bed70a9d4f969f",
+  "source": "2924c5c03584b550f8b7c88b1e6211bdef8cedaa3498a53422042aa5f7be3902",
   "pages": {
+    "admin-2fa": "72b8a1a7f7a8",
     "biin-gym": "6e75b144d6df",
     "blog-index": "78a66a2f06cd",
     "blog-show": "aefeb4aeef5b",

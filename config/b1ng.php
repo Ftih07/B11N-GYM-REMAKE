@@ -29,4 +29,14 @@ return [
         // Opsional: URL penerima laporan pelanggaran CSP (kosong = tidak melapor)
         'report_uri' => env('CSP_REPORT_URI'),
     ],
+
+    // 2FA panel admin (SEC-18). super_admin wajib; admin wajib setelah 2FA-nya dipasang super_admin di Akun Pengguna.
+    // Matikan darurat lewat .env: ADMIN_2FA_ENABLED=false lalu `php artisan optimize:clear`
+    'two_factor' => [
+        'enabled' => (bool) env('ADMIN_2FA_ENABLED', true),
+        'issuer' => 'B1NG Empire',
+        // Pilihan "masa ingat perangkat" per akun (hari)
+        'device_days' => [30, 60, 90, 180, 365],
+        'recovery_codes' => 8,
+    ],
 ];

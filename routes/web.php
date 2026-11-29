@@ -40,8 +40,17 @@ Route::get('/biin-king-gym-store', [StoreController::class, 'showBiinKingGymStor
 //Product Route
 Route::get('product/{product}', [ProductController::class, 'show'])->name('store.product.show');
 
-// Halaman cetak yang dibuka dari panel admin (struk transaksi & QR code)
-Route::middleware('admin')->group(function () {
+// 2FA panel admin (SEC-18): verifikasi kode & pemasangan untuk super_admin
+Route::middleware(['admin', 'throttle:30,1'])->prefix('admin/2fa')->name('two-factor.')->controller(\App\Http\Controllers\Admin\TwoFactorController::class)->group(function () {
+    Route::get('verifikasi', 'challenge')->name('challenge');
+    Route::post('verifikasi', 'verify')->name('verify');
+    Route::get('pasang', 'setup')->name('setup');
+    Route::post('pasang', 'confirm')->name('confirm');
+    Route::get('kode-cadangan', 'recoveryCodes')->name('recovery-codes');
+});
+
+// Halaman cetak yang dibuka dari panel admin (struk transaksi & QR code) — ikut wajib 2FA
+Route::middleware(['admin', 'two-factor'])->group(function () {
     Route::get('/print/transaction/{code}', [PrintController::class, 'printStruk'])
         ->name('print.struk');
     Route::get('/qr-code/print/{qrCode}', QrCodePrintController::class)->name('qr-code.print');
@@ -53,7 +62,7 @@ Route::middleware('admin')->group(function () {
 
 // Foto progres: admin atau member pemiliknya
 Route::get('/media/progress/{measurement}', [\App\Http\Controllers\PrivateMediaController::class, 'progressPhoto'])
-    ->middleware('auth')
+    ->middleware(['auth', 'two-factor'])
     ->name('media.progress');
 
 // Route Halaman Report Form
