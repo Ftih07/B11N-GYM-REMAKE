@@ -58,7 +58,7 @@ class StoreResource extends Resource
 
                 Forms\Components\Textarea::make('description')
                     ->label('Deskripsi Toko')
-                    ->nullable()
+                    ->required() // kolom NOT NULL di DB (INT-11)
                     ->maxLength(1000)
                     ->columnSpanFull(),
             ]);

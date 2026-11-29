@@ -100,7 +100,10 @@ class MemberResource extends Resource
                         Forms\Components\TextInput::make('email')
                             ->label('Alamat Email')
                             ->helperText('Opsional')
-                            ->email(),
+                            ->email()
+                            // Kolom UNIQUE di DB: tampilkan pesan, bukan error 500 (INT-11)
+                            ->unique(ignoreRecord: true)
+                            ->validationMessages(['unique' => 'Email ini sudah dipakai member lain.']),
 
                         // 5. NOMOR HP / WA
                         Forms\Components\TextInput::make('phone')

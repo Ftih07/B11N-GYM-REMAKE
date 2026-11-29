@@ -650,8 +650,7 @@
         </div>
     </section>
 
-    {{-- BLOG --}}
-    @section('content')
+    {{-- BLOG (dulu terbungkus @section yang tidak pernah ditampilkan, jadi blog K1NG tidak muncul) --}}
         <section class="blog" id="blog">
             <div class="blog__container max-w-[1200px] mx-auto px-4 py-20">
                 <h2 class="section__header text-2xl font-semibold font-header text-text-dark text-center">BLOGS</h2>
@@ -669,14 +668,13 @@
                     @endforeach
                 </div>
 
-                @if ($blog->count() > 3)
+                @if ($hasMoreBlogs)
                     <div class="blog__btn mt-8 text-center">
                         <a href="{{ route('blogs.index') }}" class="btn btn__primary">VIEW ALL</a>
                     </div>
                 @endif
             </div>
         </section>
-    @endsection {{-- Pastikan menutup tag section jika ada logika template --}}
 
     {{-- MAPS EMBED --}}
     <section class="w-full mx-auto" id="contact">

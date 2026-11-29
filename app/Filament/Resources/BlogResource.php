@@ -64,6 +64,8 @@ class BlogResource extends Resource
                     ->label('Gambar Sampul')
                     ->required()
                     ->directory('blog')
+                    ->image() // hanya gambar (SEC-17)
+                    ->maxSize(5120)
                     ->columnSpanFull(),
 
                 Forms\Components\RichEditor::make('content')

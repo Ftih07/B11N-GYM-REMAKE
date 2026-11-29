@@ -8,6 +8,7 @@ use Filament\Actions;
 use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords; // Pastikan memanggil class Import yang kita buat sebelumnya
+use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ListSurveys extends ListRecords
@@ -48,6 +49,7 @@ class ListSurveys extends ListRecords
                             ->success()
                             ->send();
                     } catch (\Exception $e) {
+                        Log::warning('Impor survei gagal', ['exception' => $e]);
                         // Jika terjadi error saat mapping/import, tampilkan errornya
                         Notification::make()
                             ->title('Gagal Import Data')

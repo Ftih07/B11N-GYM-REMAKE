@@ -7,6 +7,7 @@ use App\Services\TwoFactorService;
 use Filament\Facades\Filament;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
@@ -45,6 +46,8 @@ class TwoFactorController extends Controller
 
         $key = 'two-factor:'.$user->id;
         if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS_PER_MINUTE)) {
+            Log::warning('2FA: terlalu banyak kode salah', ['user_id' => $user->id, 'ip' => $request->ip()]);
+
             return back()->withErrors(['code' => 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($key).' detik.']);
         }
 

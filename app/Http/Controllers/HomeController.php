@@ -14,7 +14,9 @@ class HomeController extends Controller
             ->latest()
             ->take(3)
             ->get();
+        // Tombol "View All" muncul bila blog terbit lebih dari yang ditampilkan (MNT-08)
+        $hasMoreBlogs = Blog::published()->count() > 3;
 
-        return view('index', compact('blog'));
+        return view('index', compact('blog', 'hasMoreBlogs'));
     }
 }

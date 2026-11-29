@@ -54,7 +54,7 @@ class FacilitiesResource extends Resource
 
                 Forms\Components\Textarea::make('description')
                     ->label('Deskripsi Fasilitas')
-                    ->nullable() // Field opsional
+                    ->required() // kolom NOT NULL di DB (INT-11)
                     ->maxLength(1000)
                     ->columnSpanFull(),
             ]);

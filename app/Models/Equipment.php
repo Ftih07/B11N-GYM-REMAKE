@@ -9,6 +9,14 @@ use Illuminate\Support\Str;
 
 class Equipment extends Model
 {
+    /** Kategori alat (nilai di DB => label). Dipakai form admin dan filter halaman publik (UX-05). */
+    public const CATEGORIES = [
+        'Cardio' => 'Kardio',
+        'Strength' => 'Beban / Strength',
+        'Furniture' => 'Furnitur',
+        'Electronics' => 'Elektronik',
+    ];
+
     protected $table = 'equipments';
 
     protected $guarded = ['id'];

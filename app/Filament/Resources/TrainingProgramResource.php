@@ -51,6 +51,8 @@ class TrainingProgramResource extends Resource
                     ->label('Gambar / Banner Program')
                     ->required()
                     ->directory('training_program')
+                    ->image() // hanya gambar (SEC-17)
+                    ->maxSize(5120)
                     ->columnSpanFull(),
 
                 // Relasi
