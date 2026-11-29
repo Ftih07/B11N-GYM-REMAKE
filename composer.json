@@ -19,6 +19,7 @@
         "laravel/tinker": "^2.9",
         "maatwebsite/excel": "^3.1.70",
         "mews/purifier": "^3.4",
+        "pragmarx/google2fa": "^9.0",
         "simplesoftwareio/simple-qrcode": "^4.2"
     },
     "require-dev": {

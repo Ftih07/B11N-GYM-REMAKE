@@ -3,15 +3,17 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Filament\Models\Contracts\FilamentUser; // <--- 1. Tambahkan ini
-use Filament\Panel; // <--- 2. Tambahkan ini
+use Database\Factories\UserFactory; // <--- 1. Tambahkan ini
+use Filament\Models\Contracts\FilamentUser; // <--- 2. Tambahkan ini
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable implements FilamentUser // <--- 3. Tambahkan "implements FilamentUser"
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
@@ -28,6 +30,7 @@ class User extends Authenticatable implements FilamentUser // <--- 3. Tambahkan 
         'facebook_id',
         'profile_picture',
         'email_verified_at',
+        'trusted_device_days',
     ];
 
     // Relasi: User mungkin adalah seorang Member
@@ -41,6 +44,17 @@ class User extends Authenticatable implements FilamentUser // <--- 3. Tambahkan 
         return $this->hasOne(Trainer::class);
     }
 
+    /** Perangkat yang tidak diminta kode 2FA lagi (SEC-18). */
+    public function trustedDevices(): HasMany
+    {
+        return $this->hasMany(TrustedDevice::class);
+    }
+
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
+    }
+
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -49,6 +63,8 @@ class User extends Authenticatable implements FilamentUser // <--- 3. Tambahkan 
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     /**
@@ -61,6 +77,10 @@ class User extends Authenticatable implements FilamentUser // <--- 3. Tambahkan 
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'array',
+            'two_factor_confirmed_at' => 'datetime',
+            'trusted_device_days' => 'integer',
         ];
     }
 

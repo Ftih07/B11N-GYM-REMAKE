@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\EnsureTwoFactorAuthenticated;
+use App\Http\Middleware\ExpireOverdueMemberships;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -51,10 +53,12 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
                 // Status member kedaluwarsa → inactive (maks. sekali per jam, PERF-05)
-                \App\Http\Middleware\ExpireOverdueMemberships::class,
+                ExpireOverdueMemberships::class,
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+                // 2FA (SEC-18); persistent = ikut diperiksa di setiap request Livewire panel
+                EnsureTwoFactorAuthenticated::class,
+            ], isPersistent: true);
     }
 }
