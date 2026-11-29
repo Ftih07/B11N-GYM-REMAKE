@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Attendance;
+use App\Support\MonthRange;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -33,10 +34,10 @@ class AttendanceExport implements FromQuery, ShouldAutoSize, WithHeadings, WithM
     // Fetches the raw data from the database based on the filters
     public function query()
     {
-        return Attendance::query()
-            ->with('member') // Eager load 'member' to speed up the process
-            ->whereYear('check_in_time', $this->year)  // Filter by Year
-            ->whereMonth('check_in_time', $this->month) // Filter by Month
+        $query = Attendance::query()
+            ->with('member'); // Eager load 'member' to speed up the process
+
+        return MonthRange::apply($query, 'check_in_time', $this->year, $this->month) // rentang bulan (PERF-04)
             ->orderBy('check_in_time', 'desc'); // Sort by newest first
     }
 

@@ -73,8 +73,8 @@ class MembershipRenewalService
 
         // Klik ganda: member + tanggal bayar + bulan + jumlah bulan yang sama.
         $duplicate = MembershipRenewal::where('member_id', $member->id)
-            ->whereDate('paid_at', $paidAt)
-            ->whereDate('period_month', $periodMonth)
+            ->where('paid_at', $paidAt)             // kolom DATE: bandingkan langsung (PERF-04)
+            ->where('period_month', $periodMonth)
             ->where('months', $months)
             ->exists();
         if ($duplicate) {

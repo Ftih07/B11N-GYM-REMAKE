@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Member;
+use App\Support\MonthRange;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
@@ -43,8 +44,7 @@ class MemberExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMappi
             ->orderByRaw('CAST(SUBSTRING(member_code, 3) AS UNSIGNED) ASC'); // Urut dari nomor terkecil
 
         if ($this->mode === 'period' && $this->month && $this->year) {
-            $query->whereYear('join_date', $this->year)
-                ->whereMonth('join_date', $this->month);
+            MonthRange::apply($query, 'join_date', $this->year, $this->month); // rentang bulan (PERF-04)
         }
 
         if ($this->gymkosId !== null) {

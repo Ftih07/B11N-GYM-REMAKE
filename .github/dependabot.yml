@@ -1,0 +1,32 @@
+# Pembaruan dependensi bulanan (fase 11 — MNT-09). Update kecil dikumpulkan jadi satu PR per ekosistem.
+# Catatan: PR composer yang di-merge berarti vendor/ produksi harus diunggah ulang (server tidak bisa menjalankan composer).
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      composer-minor-patch:
+        update-types: [minor, patch]
+    labels: [dependencies]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    labels: [dependencies]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    labels: [dependencies]

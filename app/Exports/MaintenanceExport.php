@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\MaintenanceReport;
+use App\Support\MonthRange;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -34,10 +35,10 @@ class MaintenanceExport implements FromQuery, ShouldAutoSize, WithHeadings, With
     // Fetches maintenance reports filtered by creation date
     public function query()
     {
-        return MaintenanceReport::query()
-            ->with(['gymkos', 'equipment']) // Eager Load relations to prevent N+1 query problem
-            ->whereYear('created_at', $this->year)  // Filter Year
-            ->whereMonth('created_at', $this->month) // Filter Month
+        $query = MaintenanceReport::query()
+            ->with(['gymkos', 'equipment']); // Eager Load relations to prevent N+1 query problem
+
+        return MonthRange::apply($query, 'created_at', $this->year, $this->month) // rentang bulan (PERF-04)
             ->orderBy('created_at', 'desc'); // Sort by newest report
     }
 

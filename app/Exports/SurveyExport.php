@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Survey;
+use App\Support\MonthRange;
 use Maatwebsite\Excel\Concerns\Exportable; // <-- Kita kembali pakai FromQuery
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -36,9 +37,7 @@ class SurveyExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMappi
         }
 
         // Jika bukan 'all', berarti ini dari form filter
-        return Survey::query()
-            ->whereYear('created_at', $this->year)
-            ->whereMonth('created_at', $this->month)
+        return MonthRange::apply(Survey::query(), 'created_at', $this->year, $this->month) // rentang bulan (PERF-04)
             ->orderBy('created_at', 'desc');
     }
 

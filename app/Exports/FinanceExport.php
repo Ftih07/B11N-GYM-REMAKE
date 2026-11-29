@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Finance;
+use App\Support\MonthRange;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -38,9 +39,8 @@ class FinanceExport implements FromQuery, ShouldAutoSize, WithColumnFormatting, 
     public function query()
     {
         $query = Finance::query()
-            ->with('gymkos') // Eager load the branch relationship for speed
-            ->whereYear('date', $this->year)  // Filter Year
-            ->whereMonth('date', $this->month); // Filter Month
+            ->with('gymkos'); // Eager load the branch relationship for speed
+        MonthRange::apply($query, 'date', $this->year, $this->month); // rentang bulan (PERF-04)
 
         // 4. Filter berdasarkan gymkos_id jika ada pilihan
         if ($this->gymkosId !== null) {

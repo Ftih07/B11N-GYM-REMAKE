@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Transaction;
+use App\Support\MonthRange;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -37,9 +38,8 @@ class TransactionExport implements FromQuery, ShouldAutoSize, WithColumnFormatti
     public function query()
     {
         $query = Transaction::query()
-            ->with(['trainer', 'gymkos', 'items.product']) // Eager Load to avoid N+1 queries
-            ->whereYear('created_at', $this->year)  // Filter Year
-            ->whereMonth('created_at', $this->month); // Filter Month
+            ->with(['trainer', 'gymkos', 'items.product']); // Eager Load to avoid N+1 queries
+        MonthRange::apply($query, 'created_at', $this->year, $this->month); // rentang bulan (PERF-04)
 
         // 4. Tambahkan kondisi filter Gymkos jika ada (tidak null)
         if ($this->gymkosId !== null) {
