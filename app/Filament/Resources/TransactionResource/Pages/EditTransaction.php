@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\TransactionResource\Pages;
 
 use App\Filament\Resources\TransactionResource;
-use Filament\Actions;
+use App\Filament\Support\Trash;
 use Filament\Resources\Pages\EditRecord;
 
 class EditTransaction extends EditRecord
@@ -18,7 +18,7 @@ class EditTransaction extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            ...Trash::pageActions(),
         ];
     }
 }

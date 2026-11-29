@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Exports\FinanceExport;
 use App\Filament\Resources\FinanceResource\Pages;
+use App\Filament\Support\Trash;
 use App\Models\Finance;
 use App\Models\Gymkos;
 use Carbon\Carbon;
@@ -16,6 +17,8 @@ use Filament\Tables\Actions\Action;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Maatwebsite\Excel\Facades\Excel;
 
 class FinanceResource extends Resource
@@ -32,6 +35,24 @@ class FinanceResource extends Resource
     protected static ?string $navigationGroup = 'Laporan'; // Dikelompokkan di bawah "Laporan"
 
     protected static ?int $navigationSort = 1;
+
+    // Tempat sampah (fase 12b): baris terhapus tetap ada, disaring lewat Trash::filter()
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withoutGlobalScopes([SoftDeletingScope::class]);
+    }
+
+    // Pemasukan otomatis dari transaksi lunas mengikuti transaksinya: ubah/hapus lewat menu Transaksi,
+    // supaya angka Keuangan tidak berbeda dengan transaksinya.
+    public static function canEdit(Model $record): bool
+    {
+        return parent::canEdit($record) && ! $record->isFromTransaction();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return parent::canDelete($record) && ! $record->isFromTransaction();
+    }
 
     // --- KONFIGURASI FORM (Input Pemasukan/Pengeluaran) ---
     public static function form(Form $form): Form
@@ -93,7 +114,8 @@ class FinanceResource extends Resource
                 Tables\Columns\TextColumn::make('description')
                     ->label('Keterangan')
                     ->searchable()
-                    ->limit(30),
+                    ->limit(30)
+                    ->tooltip(fn (Finance $record): ?string => $record->isFromTransaction() ? 'Otomatis dari transaksi: ubah/hapus lewat menu Transaksi' : null),
 
                 // Badge Tipe: Hijau untuk Pemasukan, Merah untuk Pengeluaran
                 Tables\Columns\TextColumn::make('type')
@@ -117,6 +139,8 @@ class FinanceResource extends Resource
                     ->money('IDR', locale: 'id') // Format lokal Indonesia
                     ->sortable()
                     ->color(fn ($record) => $record->type === 'expense' ? 'danger' : 'success'),
+
+                Trash::deletedByColumn(),
             ])
             ->defaultSort('date', 'desc') // Urutkan dari tanggal terbaru
 
@@ -192,6 +216,7 @@ class FinanceResource extends Resource
             ->defaultGroup('gymkos.name') // Aktifkan pengelompokan secara bawaan
 
             ->filters([
+                Trash::filter(),
                 // --- 1. FILTER CABANG (GYMKOS) ---
                 Tables\Filters\SelectFilter::make('gymkos_id')
                     ->label('Filter Cabang (Gym/Tempat)')
@@ -271,13 +296,12 @@ class FinanceResource extends Resource
                     }),
             ])
             ->actions([
-                Tables\Actions\EditAction::make()->label('Edit'),
-                Tables\Actions\DeleteAction::make()->label('Hapus'),
+                Trash::editAction(),
+                ...Trash::rowActions('Tidak dihitung di laporan sampai dipulihkan; nama penghapus dicatat.'),
             ])
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make()->label('Hapus Pilihan'),
-                ]),
+                // Pemasukan otomatis dari transaksi yang ikut terpilih dilewati (lihat Finance::booted)
+                Tables\Actions\BulkActionGroup::make(Trash::bulkActions()),
             ]);
     }
 

@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Exports\TransactionExport;
 use App\Filament\Resources\TransactionResource\Pages;
+use App\Filament\Support\Trash;
 use App\Models\Gymkos;
 use App\Models\Product;
 use App\Models\Transaction;
@@ -24,6 +25,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -43,6 +45,12 @@ class TransactionResource extends Resource
     protected static ?int $navigationSort = 1;
 
     // --- KONFIGURASI FORM (Input POS/Kasir) ---
+    // Filter "Tempat sampah" butuh query tanpa scope soft delete (INT-13)
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withoutGlobalScopes([SoftDeletingScope::class]);
+    }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -381,6 +389,7 @@ class TransactionResource extends Resource
                     ->label('Waktu')
                     ->dateTime('d M Y, H:i')
                     ->sortable(),
+                Trash::deletedByColumn(), // jejak hapus (SEC-03)
             ])
             ->defaultSort('created_at', 'desc')
 
@@ -445,6 +454,7 @@ class TransactionResource extends Resource
 
             // --- FILTER ---
             ->filters([
+                Trash::filter(),
                 Tables\Filters\SelectFilter::make('gymkos_id')
                     ->relationship('gymkos', 'name')
                     ->label('Cabang')
@@ -526,12 +536,12 @@ class TransactionResource extends Resource
                     ->openUrlInNewTab(),
 
                 Tables\Actions\ViewAction::make()->label('Detail'),
-                Tables\Actions\EditAction::make()->label('Edit'),
-                Tables\Actions\DeleteAction::make()->label('Hapus'),
+                Trash::editAction(),
+                ...Trash::rowActions('Pemasukannya keluar dari laporan keuangan sampai dipulihkan; nama penghapus dicatat.'),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make()->label('Hapus Pilihan'),
+                    ...Trash::bulkActions(),
                 ]),
             ]);
     }

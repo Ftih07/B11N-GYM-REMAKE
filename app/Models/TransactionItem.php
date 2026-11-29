@@ -10,6 +10,6 @@ class TransactionItem extends Model
 
     public function product()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed(); // produk terhapus tetap tampil di transaksi lama (INT-13)
     }
 }

@@ -58,7 +58,7 @@ class MembershipRenewal extends Model
 
     public function member(): BelongsTo
     {
-        return $this->belongsTo(Member::class, 'member_id');
+        return $this->belongsTo(Member::class, 'member_id')->withTrashed(); // riwayat bayar tetap utuh (INT-13)
     }
 
     public function gymkos(): BelongsTo

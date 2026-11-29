@@ -27,13 +27,25 @@ class TransactionObserver
         }
         // If status changed from 'paid' back to 'pending', remove the income record
         elseif ($transaction->status !== 'paid') {
-            $transaction->finance()->delete();
+            $transaction->finance()->forceDelete();
         }
     }
 
     public function deleted(Transaction $transaction): void
     {
-        // Clean up finance record if transaction is deleted
-        $transaction->finance()->delete();
+        // Transaksi di tempat sampah tidak dihitung sebagai pemasukan. Dipulihkan → saved() membuatnya lagi.
+        // Baris pemasukannya turunan transaksi, jadi dihapus permanen (bukan ke tempat sampah Keuangan)
+        // agar tidak tercipta baris ganda saat transaksi dipulihkan.
+        $transaction->finance()->forceDelete();
+
+        // Jejak siapa yang menghapus (SEC-03). Hapus permanen tidak perlu dicatat (barisnya hilang).
+        if (! $transaction->isForceDeleting()) {
+            $transaction->forceFill(['deleted_by' => auth()->id()])->saveQuietly();
+        }
+    }
+
+    public function restoring(Transaction $transaction): void
+    {
+        $transaction->deleted_by = null;
     }
 }

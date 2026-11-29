@@ -33,7 +33,8 @@ class Attendance extends Model
 
     public function member(): BelongsTo
     {
-        return $this->belongsTo(Member::class);
+        // withTrashed: riwayat absen member yang sudah dihapus tetap menampilkan namanya (INT-13)
+        return $this->belongsTo(Member::class)->withTrashed();
     }
 
     // Cabang tempat absen dilakukan (attendances.gymkos_id)

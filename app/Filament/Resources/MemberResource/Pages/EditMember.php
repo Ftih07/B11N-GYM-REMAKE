@@ -3,9 +3,9 @@
 namespace App\Filament\Resources\MemberResource\Pages;
 
 use App\Filament\Resources\MemberResource;
+use App\Filament\Support\Trash;
 use App\Services\MembershipRenewalService;
 use Carbon\Carbon;
-use Filament\Actions;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 
@@ -19,7 +19,7 @@ class EditMember extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            ...Trash::pageActions(),
         ];
     }
 

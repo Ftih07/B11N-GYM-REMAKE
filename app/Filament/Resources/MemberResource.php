@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Exports\MemberExport;
 use App\Filament\Resources\MemberResource\Pages;
 use App\Filament\Resources\MemberResource\RelationManagers;
+use App\Filament\Support\Trash;
 use App\Models\Gymkos;
 use App\Models\Member;
 use App\Models\MembershipRenewal;
@@ -22,6 +23,7 @@ use Filament\Tables\Actions\Action;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\HtmlString;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -37,14 +39,16 @@ class MemberResource extends Resource
     // Metode bayar perpanjangan terakhir (dari riwayat) untuk badge di kolom End Date.
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->addSelect([
-            'members.*',
-            'last_renewal_method' => MembershipRenewal::select('payment_method')
-                ->whereColumn('member_id', 'members.id')
-                ->orderByDesc('paid_at')
-                ->orderByDesc('id')
-                ->limit(1),
-        ]);
+        return parent::getEloquentQuery()
+            ->withoutGlobalScopes([SoftDeletingScope::class]) // filter "Tempat sampah" (INT-13)
+            ->addSelect([
+                'members.*',
+                'last_renewal_method' => MembershipRenewal::select('payment_method')
+                    ->whereColumn('member_id', 'members.id')
+                    ->orderByDesc('paid_at')
+                    ->orderByDesc('id')
+                    ->limit(1),
+            ]);
     }
 
     protected static ?string $navigationIcon = 'heroicon-o-users';
@@ -371,6 +375,7 @@ class MemberResource extends Resource
                     }),
             ])
             ->filters([
+                Trash::filter(),
                 Tables\Filters\SelectFilter::make('gymkos_id')
                     ->relationship('gymkos', 'name', fn (Builder $query) => $query->whereIn('id', [1, 2]))
                     ->label('Cabang Gym')
@@ -385,12 +390,12 @@ class MemberResource extends Resource
                     ->label('Status Membership'),
             ])
             ->actions([
-                Tables\Actions\EditAction::make()->label('Edit'),
-                Tables\Actions\DeleteAction::make()->label('Hapus'),
+                Trash::editAction(),
+                ...Trash::rowActions('Riwayat absensi & progres tetap tersimpan; ID member tidak dipakai ulang.'),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make()->label('Hapus Pilihan'),
+                    ...Trash::bulkActions(),
                 ]),
             ]);
     }

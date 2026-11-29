@@ -41,7 +41,8 @@ class FinanceChart extends ChartWidget
 
     protected function getData(): array
     {
-        $query = $this->getPageTableQuery();
+        // Grafik selalu tanpa baris di tempat sampah, walau filter "Tempat sampah" sedang menampilkannya
+        $query = $this->getPageTableQuery()->whereNull('finances.deleted_at');
         $dateColumn = 'date'; // Sesuai kolom database Anda
 
         // 1. Ambil batas tanggal secara otomatis dari query tabel yang difilter

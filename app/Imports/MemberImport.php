@@ -120,7 +120,7 @@ class MemberImport implements ToModel, WithBatchInserts, WithChunkReading, WithS
 
     private function isTaken(string $code): bool
     {
-        $this->taken ??= Member::whereNotNull('member_code')->pluck('member_code')
+        $this->taken ??= Member::withTrashed()->whereNotNull('member_code')->pluck('member_code')
             ->mapWithKeys(fn ($c) => [mb_strtoupper(trim($c)) => true])->all();
 
         return isset($this->taken[mb_strtoupper($code)]);
