@@ -28,7 +28,7 @@ class MemberCodeService
     /** Nomor terbesar yang sudah dipakai untuk prefix cabang ini (0 bila belum ada). Kode unik lintas cabang. */
     public function lastNumber(int $gymkosId): int
     {
-        return (int) Member::query()
+        return (int) Member::withTrashed() // kode member di tempat sampah tetap terpakai (UNIQUE)
             ->where('member_code', 'like', self::prefixFor($gymkosId).'%')
             ->selectRaw('MAX(CAST(SUBSTRING(member_code, 3) AS UNSIGNED)) AS n')
             ->value('n');

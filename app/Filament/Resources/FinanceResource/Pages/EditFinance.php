@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\FinanceResource\Pages;
 
 use App\Filament\Resources\FinanceResource;
-use Filament\Actions;
+use App\Filament\Support\Trash;
 use Filament\Resources\Pages\EditRecord;
 
 class EditFinance extends EditRecord
@@ -12,8 +12,6 @@ class EditFinance extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [
-            Actions\DeleteAction::make(),
-        ];
+        return Trash::pageActions();
     }
 }

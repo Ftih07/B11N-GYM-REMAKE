@@ -143,6 +143,7 @@ class SalesAnalytics
         [$s, $e] = $this->range($previous);
 
         return DB::table('transactions')
+            ->whereNull('deleted_at') // transaksi di tempat sampah tidak dihitung (INT-13)
             ->where('status', 'paid')
             ->whereIn('gymkos_id', $this->branchIds())
             ->whereBetween('created_at', [$s, $e]);
@@ -154,6 +155,7 @@ class SalesAnalytics
         [$s, $e] = $this->range($previous);
 
         return DB::table('finances')
+            ->whereNull('deleted_at') // baris di tempat sampah Keuangan tidak dihitung
             ->where('type', $type)
             ->whereIn('gymkos_id', $this->branchIds())
             ->whereBetween('date', [$s->toDateString(), $e->toDateString()]);
@@ -164,6 +166,7 @@ class SalesAnalytics
         [$s, $e] = $this->range($previous);
 
         return DB::table('members')
+            ->whereNull('deleted_at')
             ->whereIn('gymkos_id', $this->branchIds())
             ->whereBetween('join_date', [$s->toDateString(), $e->toDateString()]);
     }
@@ -199,6 +202,7 @@ class SalesAnalytics
     public function expiringSoon(int $days = 30): int
     {
         return $this->cached('expiring'.$days, fn () => (int) DB::table('members')
+            ->whereNull('deleted_at')
             ->whereIn('gymkos_id', $this->branchIds())
             ->where('status', 'active')
             ->whereBetween('membership_end_date', [now()->toDateString(), now()->addDays($days)->toDateString()])
@@ -260,6 +264,7 @@ class SalesAnalytics
             $soon = now()->addDays(30)->toDateString();
 
             return DB::table('members')
+                ->whereNull('deleted_at')
                 ->whereIn('gymkos_id', $this->branchIds())
                 ->selectRaw("gymkos_id,
                     SUM(CASE WHEN status = 'active' AND (membership_end_date IS NULL OR membership_end_date > ?) THEN 1 ELSE 0 END) AS aktif,
@@ -296,6 +301,7 @@ class SalesAnalytics
 
             return DB::table('transaction_items as ti')
                 ->join('transactions as t', 't.id', '=', 'ti.transaction_id')
+                ->whereNull('t.deleted_at')
                 ->where('t.status', 'paid')
                 ->whereIn('t.gymkos_id', $this->branchIds())
                 ->whereBetween('t.created_at', [$s, $e])
@@ -318,6 +324,7 @@ class SalesAnalytics
 
             $rows = DB::table('transaction_items as ti')
                 ->join('transactions as t', 't.id', '=', 'ti.transaction_id')
+                ->whereNull('t.deleted_at')
                 ->where('t.status', 'paid')
                 ->whereIn('t.gymkos_id', $this->branchIds())
                 ->whereBetween('t.created_at', [$s, $e])
@@ -382,6 +389,7 @@ class SalesAnalytics
             [$s, $e] = $this->range();
 
             $rows = DB::table('transactions')
+                ->whereNull('deleted_at')
                 ->where('status', 'paid')
                 ->where('gymkos_id', $gymkosId)
                 ->whereBetween('created_at', [$s, $e])
@@ -565,6 +573,7 @@ class SalesAnalytics
             $from = $first ? max($this->start()->copy(), Carbon::parse($first)->startOfDay()) : null;
             if ($from && $from->diffInDays($this->end()) >= 30) {
                 $silent = (int) DB::table('members')
+                    ->whereNull('deleted_at')
                     ->whereIn('gymkos_id', $this->branchIds())
                     ->where('status', 'active')
                     ->where('join_date', '<', $from->toDateString())

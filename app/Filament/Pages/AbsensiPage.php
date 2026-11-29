@@ -243,6 +243,7 @@ class AbsensiPage extends Page implements HasForms
     public function loadFaceMembers(): array
     {
         return DB::table('members')
+            ->whereNull('deleted_at')
             ->whereNotNull('face_descriptor')
             ->get(['id', 'name', 'face_descriptor'])
             ->map(fn ($member) => [

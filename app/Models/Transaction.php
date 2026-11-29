@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Transaction extends Model
 {
+    use SoftDeletes; // hapus = tempat sampah + deleted_by (INT-13, SEC-03)
+
     protected $guarded = [];
 
     /**
@@ -60,6 +63,11 @@ class Transaction extends Model
             // Hapus item keranjang agar tidak menjadi data yatim
             $transaction->items()->delete();
         });
+    }
+
+    public function deletedBy()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
     }
 
     public function items()

@@ -5,11 +5,19 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Product extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes; // hapus = tempat sampah (INT-13)
+
+    /** Item transaksi yang pernah menjual produk ini (produk terjual tidak boleh dihapus permanen). */
+    public function transactionItems(): HasMany
+    {
+        return $this->hasMany(TransactionItem::class, 'product_id');
+    }
 
     protected $fillable = [
         'name',

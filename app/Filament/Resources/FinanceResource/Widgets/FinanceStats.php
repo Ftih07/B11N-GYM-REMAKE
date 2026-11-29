@@ -22,7 +22,8 @@ class FinanceStats extends BaseWidget
 
     protected function getStats(): array
     {
-        $baseQuery = $this->getPageTableQuery();
+        // Angka selalu tanpa baris di tempat sampah, walau filter "Tempat sampah" sedang menampilkannya
+        $baseQuery = $this->getPageTableQuery()->whereNull('finances.deleted_at');
         $now = Carbon::now();
 
         $stats = [];

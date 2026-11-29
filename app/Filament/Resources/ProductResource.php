@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Exports\ProductExport;
 use App\Filament\Resources\ProductResource\Pages;
+use App\Filament\Support\Trash;
 use App\Models\Product;
 use Filament\Forms;
 use Filament\Forms\Components\Section;
@@ -14,6 +15,7 @@ use Filament\Tables\Actions\Action;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ProductResource extends Resource
@@ -37,6 +39,12 @@ class ProductResource extends Resource
     }
 
     // --- KONFIGURASI FORM ---
+    // Filter "Tempat sampah" butuh query tanpa scope soft delete (INT-13)
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withoutGlobalScopes([SoftDeletingScope::class]);
+    }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -187,6 +195,7 @@ class ProductResource extends Resource
             ])
             ->defaultSort('created_at', 'desc') // Produk terbaru di atas
             ->filters([
+                Trash::filter(),
                 // Filter berdasarkan Status
                 Tables\Filters\SelectFilter::make('status')
                     ->label('Filter Status')
@@ -213,12 +222,13 @@ class ProductResource extends Resource
                     }),
             ])
             ->actions([
-                Tables\Actions\EditAction::make()->label('Edit'),
-                Tables\Actions\DeleteAction::make()->label('Hapus'),
+                Trash::editAction(),
+                // Produk yang pernah terjual tidak bisa dihapus permanen (dipakai riwayat transaksi)
+                ...Trash::rowActions('Produk tidak tampil lagi di toko.', fn ($record): bool => ! $record->transactionItems()->exists()),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make()->label('Hapus Pilihan'),
+                    ...Trash::bulkActions(allowForceDelete: false),
                 ]),
             ]);
     }

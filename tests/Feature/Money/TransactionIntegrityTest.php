@@ -90,9 +90,13 @@ class TransactionIntegrityTest extends TestCase
         $this->assertDatabaseHas('finances', ['transaction_id' => $trx->id, 'amount' => 750000, 'gymkos_id' => 3]);
 
         // Menghapus tidak lagi mencoba memuat model Booking yang sudah tidak ada
+        // Fase 12b: hapus = tempat sampah (pemasukan keluar dari laporan), hapus permanen = semua hilang
         $trx->fresh()->delete();
-        $this->assertDatabaseMissing('transactions', ['id' => $trx->id]);
+        $this->assertSoftDeleted('transactions', ['id' => $trx->id]);
         $this->assertDatabaseCount('finances', 0);
+
+        Transaction::withTrashed()->find($trx->id)->forceDelete();
+        $this->assertDatabaseMissing('transactions', ['id' => $trx->id]);
         $this->assertDatabaseCount('transaction_items', 0);
     }
 
