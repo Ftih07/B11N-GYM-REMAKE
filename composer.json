@@ -11,7 +11,7 @@
     "require": {
         "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",
-        "filament/filament": "^3.3",
+        "filament/filament": "^5.12",
         "flowframe/laravel-trend": "^0.4.0",
         "intervention/image": "^3.11",
         "laravel/framework": "^12.0",
