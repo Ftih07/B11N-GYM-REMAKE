@@ -1,5 +1,6 @@
 <?php
 
+use App\Logging\TelegramErrorHandler;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -121,6 +122,19 @@ return [
         'null' => [
             'driver' => 'monolog',
             'handler' => NullHandler::class,
+        ],
+
+        // REL-02: notifikasi error ke Telegram. Aktifkan di produksi: LOG_STACK=daily,telegram
+        // Token/chat kosong = channel diam. Uji: php artisan pantau:tes-telegram
+        'telegram' => [
+            'driver' => 'monolog',
+            'handler' => TelegramErrorHandler::class,
+            'handler_with' => [
+                'token' => env('LOG_TELEGRAM_BOT_TOKEN'),
+                'chatId' => env('LOG_TELEGRAM_CHAT_ID'),
+                'appName' => env('APP_NAME', 'B1NG Empire'),
+            ],
+            'level' => env('LOG_TELEGRAM_LEVEL', 'error'),
         ],
 
         'emergency' => [

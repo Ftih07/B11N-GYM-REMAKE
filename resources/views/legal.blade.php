@@ -78,7 +78,7 @@
                 <div class="border-b border-neutral-800 pb-4 last:border-0 last:pb-0">
                     <h3 class="text-xl text-white font-oswald uppercase mb-2 tracking-wide">3. Data Protection &amp; Retention</h3>
                     <div class="text-sm leading-relaxed text-neutral-400">
-                        <p>Foto wajah, foto progres, dan bukti pembayaran disimpan di penyimpanan privat yang hanya dapat dibuka oleh admin B1NG Empire (foto progres juga oleh member pemiliknya). Data kunjungan situs dihapus otomatis setelah 13 bulan. Data pribadimu tidak dijual atau dibagikan ke pihak ketiga di luar ekosistem B1NG Empire tanpa persetujuanmu.</p>
+                        <p>Foto wajah, foto progres, dan bukti pembayaran disimpan di penyimpanan privat yang hanya dapat dibuka oleh admin B1NG Empire (foto progres juga oleh member pemiliknya). Data member (identitas, riwayat membership, absensi, dan progres) disimpan tanpa batas waktu, termasuk setelah membership berakhir, agar riwayatmu tetap ada saat kamu kembali berlatih; data tersebut dihapus bila kamu memintanya (lihat poin 4). Data kunjungan situs dihapus otomatis setelah 13 bulan. Data pribadimu tidak dijual atau dibagikan ke pihak ketiga di luar ekosistem B1NG Empire tanpa persetujuanmu.</p>
                     </div>
                 </div>
                 <div class="border-b border-neutral-800 pb-4 last:border-0 last:pb-0">
