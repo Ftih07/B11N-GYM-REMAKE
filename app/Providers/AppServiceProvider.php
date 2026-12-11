@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,7 +20,12 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Uji lokal lewat tunnel HTTPS (mis. Tailscale Funnel): proxy tidak dipercaya, jadi skema
+        // https diambil dari APP_URL agar CSS/JS/redirect tidak jatuh ke http. Produksi tidak terpengaruh.
+        // Di register() agar berlaku sebelum panel Filament membuat URL favicon.
+        if ($this->app->environment('local') && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
     }
 
     public function boot(): void
