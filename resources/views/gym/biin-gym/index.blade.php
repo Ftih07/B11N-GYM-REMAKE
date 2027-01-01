@@ -65,7 +65,7 @@
 				"opens": "07:00",
 				"closes": "21:00"
 			}],
-			"priceRange": "Rp 10.000 - Rp 90.000"
+			"priceRange": "Rp 10.000 - Rp 95.000"
 		}
 	</script>
 
@@ -701,7 +701,7 @@
                         <li><span><i class="ri-close-line"></i></span>Bebas biaya pendaftaran</li>
                         <li><span><i class="ri-close-line"></i></span>Status member resmi B11N & K1NG</li>
                     </ul>
-                    <h3><sup>Rp</sup>35.000<span>/minggu</span></h3>
+                    <h3><sup>Rp</sup>40.000<span>/minggu</span></h3>
                     <a href="{{ config('b1ng.contact.whatsapp_url') }}?text={{ rawurlencode('Halo admin B11N Gym, saya ingin daftar Membership Mingguan.') }}" target="_blank" rel="noopener noreferrer"
                         class="btn btn__primary inline-block text-center"><i class="ri-whatsapp-line"></i> Daftar via WhatsApp</a>
                 </div>
@@ -717,7 +717,7 @@
                         <li><span><i class="ri-check-line"></i></span>Gratis biaya pendaftaran</li>
                         <li><span><i class="ri-check-line"></i></span>Status member resmi B11N & K1NG</li>
                     </ul>
-                    <h3><sup>Rp</sup>90.000<span>/Bulan</span></h3>
+                    <h3><sup>Rp</sup>95.000<span>/Bulan</span></h3>
                     <a href="{{ config('b1ng.contact.whatsapp_url') }}?text={{ rawurlencode('Halo admin B11N Gym, saya ingin daftar Membership Bulanan.') }}" target="_blank" rel="noopener noreferrer"
                         class="btn btn__primary inline-block text-center"><i class="ri-whatsapp-line"></i> Daftar via WhatsApp</a>
                 </div>
