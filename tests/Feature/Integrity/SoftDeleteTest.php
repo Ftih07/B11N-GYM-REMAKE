@@ -33,6 +33,8 @@ class SoftDeleteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Data tes bertanggal November 2026, sedangkan daftar Keuangan default-nya memfilter ke bulan berjalan
+        $this->travelTo('2026-11-15 12:00:00');
         foreach ([1 => 'B11N Gym', 2 => 'K1NG Gym'] as $id => $name) {
             DB::table('gymkos')->insert(['id' => $id, 'name' => $name, 'created_at' => now(), 'updated_at' => now()]);
         }
